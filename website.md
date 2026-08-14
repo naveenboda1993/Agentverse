@@ -13,21 +13,21 @@ Build a production-ready corporate website and CMS for:
 
 AgentVerse Technologies is an AI and software solutions company focused on:
 
-* AI Agents
-* AI Assistants
-* Generative AI
-* Agentic AI
-* Business Automation
-* AI Workflow Automation
-* Custom AI Solutions
-* AI Integration
-* Enterprise Software
-* Web Applications
-* Mobile Applications
-* SaaS Products
-* Document AI
-* AI-powered Customer Support
-* AI-powered Business Operations
+- AI Agents
+- AI Assistants
+- Generative AI
+- Agentic AI
+- Business Automation
+- AI Workflow Automation
+- Custom AI Solutions
+- AI Integration
+- Enterprise Software
+- Web Applications
+- Mobile Applications
+- SaaS Products
+- Document AI
+- AI-powered Customer Support
+- AI-powered Business Operations
 
 ### Core positioning
 
@@ -105,14 +105,14 @@ Use the AgentVerse Technologies logo supplied by the client if available.
 
 The logo should work on:
 
-* Desktop
-* Mobile
-* Header
-* Footer
-* Favicon
-* Social sharing
-* Blog
-* CMS
+- Desktop
+- Mobile
+- Header
+- Footer
+- Favicon
+- Social sharing
+- Blog
+- CMS
 
 Create a favicon using the AgentVerse icon.
 
@@ -124,24 +124,24 @@ Create a favicon using the AgentVerse icon.
 
 Use:
 
-* Next.js latest stable version
-* TypeScript
-* React
-* Tailwind CSS
-* Server Components where appropriate
-* Responsive design
-* Accessible HTML
-* Modern CSS
-* Anime.js for animations
+- Next.js latest stable version
+- TypeScript
+- React
+- Tailwind CSS
+- Server Components where appropriate
+- Responsive design
+- Accessible HTML
+- Modern CSS
+- Anime.js for animations
 
 ## Backend
 
 Use:
 
-* Next.js API routes / Route Handlers where practical
-* PHP backend only where required for hosting compatibility
-* REST APIs
-* Secure authentication
+- Next.js API routes / Route Handlers where practical
+- PHP backend only where required for hosting compatibility
+- REST APIs
+- Secure authentication
 
 ## Database
 
@@ -167,17 +167,17 @@ The production environment may use shared hosting such as Hostinger.
 
 Therefore:
 
-* Keep deployment practical
-* Avoid unnecessary infrastructure complexity
-* Ensure MySQL compatibility
-* Provide database migration scripts
-* Provide `.env.example`
-* Provide production build instructions
-* Provide phpMyAdmin import SQL
-* Ensure images and uploads can work in production
-* Do not require Docker for basic deployment
-* Do not require Kubernetes
-* Do not require a dedicated cloud server
+- Keep deployment practical
+- Avoid unnecessary infrastructure complexity
+- Ensure MySQL compatibility
+- Provide database migration scripts
+- Provide `.env.example`
+- Provide production build instructions
+- Provide phpMyAdmin import SQL
+- Ensure images and uploads can work in production
+- Do not require Docker for basic deployment
+- Do not require Kubernetes
+- Do not require a dedicated cloud server
 
 However, structure the application so it can later migrate to AWS/Azure/Vercel/cloud infrastructure.
 
@@ -307,12 +307,12 @@ Result
 
 Example systems:
 
-* CRM
-* Email
-* Calendar
-* Database
-* Documents
-* Analytics
+- CRM
+- Email
+- Calendar
+- Database
+- Documents
+- Analytics
 
 Animation should be elegant and lightweight.
 
@@ -498,24 +498,24 @@ URL:
 
 Each article should support:
 
-* Title
-* Slug
-* Excerpt
-* Featured image
-* Author
-* Category
-* Tags
-* Published date
-* Updated date
-* Reading time
-* Table of contents
-* Related articles
-* FAQ
-* SEO title
-* Meta description
-* Canonical URL
-* OG image
-* Schema markup
+- Title
+- Slug
+- Excerpt
+- Featured image
+- Author
+- Category
+- Tags
+- Published date
+- Updated date
+- Reading time
+- Table of contents
+- Related articles
+- FAQ
+- SEO title
+- Meta description
+- Canonical URL
+- OG image
+- Schema markup
 
 ---
 
@@ -525,37 +525,37 @@ Create educational content around:
 
 ### AI
 
-* What are AI Agents?
-* AI Agents vs Chatbots
-* AI Agents vs RAG
-* AI Agents vs RPA
-* What is Agentic AI?
-* AI Agent architecture
-* AI Agent memory
-* AI Agent tools
-* Multi-agent systems
-* AI Agent security
-* AI Agent observability
-* AI Agent evaluation
+- What are AI Agents?
+- AI Agents vs Chatbots
+- AI Agents vs RAG
+- AI Agents vs RPA
+- What is Agentic AI?
+- AI Agent architecture
+- AI Agent memory
+- AI Agent tools
+- Multi-agent systems
+- AI Agent security
+- AI Agent observability
+- AI Agent evaluation
 
 ### Business
 
-* How AI can automate customer support
-* AI for sales
-* AI for HR
-* AI for finance
-* AI for operations
-* AI for document processing
-* AI for small businesses
+- How AI can automate customer support
+- AI for sales
+- AI for HR
+- AI for finance
+- AI for operations
+- AI for document processing
+- AI for small businesses
 
 ### Software Development
 
-* Building AI applications with Next.js
-* AI APIs
-* LLM integration
-* Vector databases
-* RAG architecture
-* AI application security
+- Building AI applications with Next.js
+- AI APIs
+- LLM integration
+- Vector databases
+- RAG architecture
+- AI application security
 
 ---
 
@@ -569,16 +569,16 @@ Position it as an AI education hub.
 
 Categories:
 
-* AI Fundamentals
-* Generative AI
-* AI Agents
-* Agentic AI
-* LLMs
-* RAG
-* Prompt Engineering
-* AI Development
-* AI Architecture
-* AI Automation
+- AI Fundamentals
+- Generative AI
+- AI Agents
+- Agentic AI
+- LLMs
+- RAG
+- Prompt Engineering
+- AI Development
+- AI Architecture
+- AI Automation
 
 Each educational article should have:
 
@@ -614,14 +614,14 @@ Admin authentication required.
 
 Dashboard should show:
 
-* Total posts
-* Published posts
-* Drafts
-* Page views if analytics integration exists
-* Leads
-* Contact enquiries
-* Careers applications
-* Recent activity
+- Total posts
+- Published posts
+- Drafts
+- Page views if analytics integration exists
+- Leads
+- Contact enquiries
+- Careers applications
+- Recent activity
 
 ---
 
@@ -631,26 +631,26 @@ Admin must be able to create/edit/delete:
 
 ### Pages
 
-* Homepage
-* About
-* Services
-* Industries
-* Careers
-* FAQ
-* Contact
+- Homepage
+- About
+- Services
+- Industries
+- Careers
+- FAQ
+- Contact
 
 ### Blog
 
-* Create post
-* Edit
-* Delete
-* Draft
-* Publish
-* Schedule
-* Categories
-* Tags
-* Featured image
-* SEO metadata
+- Create post
+- Edit
+- Delete
+- Draft
+- Publish
+- Schedule
+- Categories
+- Tags
+- Featured image
+- SEO metadata
 
 ### Education
 
@@ -762,22 +762,22 @@ newsletter_subscribers
 
 Implement:
 
-* Secure authentication
-* Password hashing
-* Session management
-* CSRF protection where applicable
-* XSS protection
-* SQL injection protection
-* Input validation
-* File upload validation
-* MIME validation
-* File size limits
-* Role-based permissions
-* Admin audit logs
-* Rate limiting
-* Secure headers
-* Environment variables
-* No secrets in frontend code
+- Secure authentication
+- Password hashing
+- Session management
+- CSRF protection where applicable
+- XSS protection
+- SQL injection protection
+- Input validation
+- File upload validation
+- MIME validation
+- File size limits
+- Role-based permissions
+- Admin audit logs
+- Rate limiting
+- Secure headers
+- Environment variables
+- No secrets in frontend code
 
 Never expose database credentials.
 
@@ -807,11 +807,11 @@ Save submissions to MySQL.
 
 Admin should be able to:
 
-* View
-* Search
-* Filter
-* Export
-* Change status
+- View
+- Search
+- Filter
+- Export
+- Change status
 
 Statuses:
 

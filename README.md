@@ -1,0 +1,83 @@
+# AgentVerse Technologies — Website + CMS
+
+Production-ready corporate website and admin CMS for **AgentVerse Technologies** (agentverseai.in).
+
+Built with **Next.js 16 (App Router, TypeScript, Tailwind CSS v4)** and **MySQL/MariaDB**. All content is stored in a relational database and editable through a password-protected admin panel at `/admin`.
+
+## Quick start
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment
+cp .env.example .env.local
+#   → set DB_* connection values and a strong AUTH_SECRET
+
+# 3. Create the database and load schema + demo content
+mysql -h 127.0.0.1 -P 3307 -u agentverse -p agentverse < database/schema.sql
+mysql -h 127.0.0.1 -P 3307 -u agentverse -p agentverse < database/seed.sql
+#   (shared hosting: import the same files through phpMyAdmin)
+
+# 4. Run
+npm run dev        # http://localhost:3000
+npm run build && npm run start   # production
+```
+
+Default admin login after seeding:
+
+```
+URL:   http://localhost:3000/admin/login
+Email: admin@agentverseai.in
+Pass:  Agentverse@2026   ← change immediately after first login
+```
+
+## Pages
+
+| Area       | Routes                                                        |
+| ---------- | ------------------------------------------------------------- |
+| Home       | `/`                                                           |
+| Solutions  | `/services`, `/services/[slug]` (8 services)                  |
+| Industries | `/industries`, `/industries/[slug]` (6 industries)            |
+| Content    | `/blog`, `/blog/[slug]`, `/learn`, `/learn/[category]/[slug]` |
+| Company    | `/about`, `/case-studies`, `/faq`, `/careers`, `/contact`     |
+| Legal      | `/privacy-policy`, `/terms`                                   |
+| SEO        | `/sitemap.xml`, `/robots.txt`                                 |
+| Admin CMS  | `/admin` + `/admin/login`                                     |
+
+## Project structure
+
+```
+database/          schema.sql (24 tables) and seed.sql (demo content + admin user)
+docs/              architecture, database, API, deployment, env, CMS, SEO, backup
+public/logos/      resized brand assets
+src/app/           routes; (site) = public layout, admin/ = CMS, api/ = route handlers
+src/components/    layout, homepage sections, forms, admin UI
+src/lib/           db pool, content data layer, auth, validation (zod), SEO helpers
+src/types/         shared TypeScript types
+```
+
+## Scripts
+
+- `npm run dev` — development server
+- `npm run build` — production build (runs TypeScript check)
+- `npm run start` — serve the production build
+- `npm run lint` — ESLint (must pass clean)
+- `npm run fmt` — Prettier format (add to package.json if desired)
+
+## Documentation
+
+See the [`docs/`](docs/) folder:
+
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — system design and data flow
+- [DATABASE.md](docs/DATABASE.md) — all 24 tables and how they are used
+- [API.md](docs/API.md) — public + admin API reference
+- [DEPLOYMENT.md](docs/DEPLOYMENT.md) — shared hosting / VPS / Vercel setup
+- [ENV.md](docs/ENV.md) — every environment variable explained
+- [CMS_GUIDE.md](docs/CMS_GUIDE.md) — how to use the admin panel
+- [SEO.md](docs/SEO.md) — metadata, structured data, sitemap maintenance
+- [BACKUP.md](docs/BACKUP.md) — backup and restore procedures
+
+## Tech stack
+
+Next.js 16.3.1 · React 19 · TypeScript (strict) · Tailwind CSS v4 · anime.js 4 · mysql2 · bcryptjs · zod · jose (JWT) · react-markdown · remark-gfm
