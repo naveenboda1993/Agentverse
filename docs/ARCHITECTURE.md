@@ -61,7 +61,7 @@ AgentVerse is a **server-rendered Next.js application** (App Router) that reads 
 - **Validation**: every public and admin input goes through zod schemas before touching the DB (SQL is parameterized everywhere).
 - **Rate limiting**: in-memory limiter on `/api/admin/login` and `/api/contact`.
 - **Uploads**: MIME allow-list + 8 MB cap for media; 5 MB + MIME allow-list for resumes; files renamed to UUIDs.
-- **Headers**: `next.config.ts` adds CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS (production).
+- **Headers**: `next.config.mjs` adds CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS (production).
 - **robots.txt** disallows `/admin`.
 
 ## Route groups

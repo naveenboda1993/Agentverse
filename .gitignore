@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+envlocal.env
 !.env.example
 
 # runtime uploads (media + resumes)

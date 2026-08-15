@@ -27,7 +27,7 @@
 1. Submit the sitemap in Google Search Console: `https://<domain>/sitemap.xml`.
 2. Request indexing for the homepage and key service pages.
 3. Share posts on LinkedIn / X — the social share buttons are built into every blog post.
-4. In search console, monitor *sitemap* + *index coverage* for pages returning 404 (e.g. renamed slugs). Use the `redirects` table (or Next `redirects()` in `next.config.ts`) to map old URLs.
+4. In search console, monitor *sitemap* + *index coverage* for pages returning 404 (e.g. renamed slugs). Use the `redirects` table (or Next `redirects()` in `next.config.mjs`) to map old URLs.
 
 ## Structured data highlights
 
