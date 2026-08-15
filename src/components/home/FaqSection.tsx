@@ -51,7 +51,7 @@ export function CtaSection() {
           respond within one business day.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link href="/contact" className="btn bg-white text-deep hover:bg-mist">
+          <Link href="/contact" className="btn-white">
             Discuss Your Project
           </Link>
           <Link href="/services" className="btn-ghost-dark">

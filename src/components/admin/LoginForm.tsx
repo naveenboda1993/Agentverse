@@ -48,7 +48,7 @@ export function LoginForm() {
           className="input"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="admin@agentverseai.in"
+          placeholder="you@company.com"
         />
       </div>
       <div className="mb-4">
@@ -74,9 +74,6 @@ export function LoginForm() {
       <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-60">
         {loading ? "Signing in…" : "Sign in"}
       </button>
-      <p className="mt-4 text-center text-xs text-muted">
-        Demo credentials: admin@agentverseai.in / Agentverse@2026
-      </p>
     </form>
   );
 }

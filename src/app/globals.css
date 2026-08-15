@@ -101,6 +101,10 @@ select:focus-visible {
   @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2;
 }
 
+.btn-white {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-deep transition-all duration-200 hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2;
+}
+
 .section {
   @apply py-16 sm:py-20 lg:py-24;
 }
