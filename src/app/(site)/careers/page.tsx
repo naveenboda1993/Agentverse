@@ -48,8 +48,8 @@ export default async function CareersPage() {
               <p className="text-lg font-semibold text-ink">No open positions right now</p>
               <p className="mt-2 text-sm text-muted">
                 We are always interested in great engineers. Email your resume to{" "}
-                <a href="mailto:agentverse26@gmsil.com" className="font-semibold text-deep">
-                  agentverse26@gmsil.com
+                <a href="mailto:agentverse26@gmail.com" className="font-semibold text-deep">
+                  agentverse26@gmail.com
                 </a>
                 .
               </p>

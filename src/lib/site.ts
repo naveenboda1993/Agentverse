@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "AgentVerse Technologies",
   shortName: "AgentVerse",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://agentverseai.in",
-  email: "agentverse26@gmsil.com",
+  email: "agentverse26@gmail.com",
   tagline:
     "Building intelligent AI solutions that help businesses automate work, improve productivity, and grow faster.",
   description:

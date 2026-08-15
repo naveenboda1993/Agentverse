@@ -7,7 +7,7 @@ Build a production-ready corporate website and CMS for:
 # AgentVerse Technologies
 
 **Website:** https://agentverseai.in/
-**Email:** [agentverse26@gmsil.com](mailto:agentverse26@gmsil.com)
+**Email:** [agentverse26@gmail.com](mailto:agentverse26@gmail.com)
 
 ## COMPANY POSITIONING
 
@@ -1279,7 +1279,7 @@ Website
 
 Email:
 
-[agentverse26@gmsil.com](mailto:agentverse26@gmsil.com)
+[agentverse26@gmail.com](mailto:agentverse26@gmail.com)
 
 ---
 

@@ -43,7 +43,7 @@ INSERT INTO users (id, role_id, name, email, password_hash, is_active) VALUES
 INSERT INTO settings (setting_key, setting_value, setting_group, is_public) VALUES
   ('site_name', 'AgentVerse Technologies', 'general', 1),
   ('tagline', 'Build Smarter. Automate Faster. Grow with AI.', 'general', 1),
-  ('contact_email', 'agentverse26@gmsil.com', 'general', 1),
+  ('contact_email', 'agentverse26@gmail.com', 'general', 1),
   ('contact_phone', '', 'general', 1),
   ('headquarters', 'India', 'general', 1),
   ('newsletter_blurb', 'Get practical AI insights and updates. No spam.', 'general', 1),
