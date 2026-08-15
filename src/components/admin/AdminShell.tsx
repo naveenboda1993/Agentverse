@@ -22,6 +22,7 @@ const NAV = [
       { href: "/admin/careers", label: "Job Listings", icon: "◎" },
       { href: "/admin/media", label: "Media Library", icon: "▣" },
       { href: "/admin/settings", label: "Settings", icon: "⚙" },
+      { href: "/setup", label: "Database Setup", icon: "⇅" },
     ],
   },
   {
