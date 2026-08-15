@@ -105,6 +105,38 @@ Services, industries, case studies, learn articles, and pages also accept `seo_t
 | `/api/admin/users?id=` | PUT | Toggle active / rename / role (admin only) |
 | `/api/admin/audit` | GET | Recent audit-log entries (admin only) |
 
+### Setup (deploy / DB tooling)
+
+`GET /api/setup` returns the connection + migration status:
+
+```json
+{
+  "status": {
+    "connected": true,
+    "host": "localhost", "port": 3306, "database": "agentverse",
+    "version": "10.11.14-MariaDB",
+    "systemSeeded": true,
+    "files": [{ "name": "schema.sql", "applied": true }, { "name": "seed.sql", "applied": true }]
+  }
+}
+```
+
+`POST /api/setup` with `{ "action": "…" }` runs a database operation:
+
+| Action | Effect |
+|---|---|
+| `migrate` | Apply every pending `.sql` file in `database/` (schema + seed on a fresh DB) |
+| `schema` | (Re)run `database/schema.sql` |
+| `seed` | (Re)run `database/seed.sql` |
+| `file:<name>` | Run one file, e.g. `file:2026-08-15-add-column.sql` |
+| `query:<sql>` | Run ad-hoc SQL; returns rows (SELECT) or `{ affectedRows, insertId }` |
+
+**Access control**
+
+- **Before seeding** (`systemSeeded: false`): open — this is the only way in before the admin user exists. If `SETUP_SECRET` is configured, requests must send it as the `x-setup-secret` header (else `403`).
+- **After seeding**: `admin` role only (`401`/`403` otherwise).
+- Applied files are tracked in the `schema_migrations` table; `CREATE DATABASE` / `USE <db>` lines inside SQL files are stripped (they are denied on shared hosting).
+
 ## Error shape
 
 Non-2xx responses always use:

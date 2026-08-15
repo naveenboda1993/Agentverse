@@ -97,6 +97,16 @@ Overview cards: total/published posts, new & total leads, applications, subscrib
 
 `/admin/audit` — chronological record of every create/update/delete done through the CMS, including who, what entity, and JSON payloads. Useful for debugging and accountability.
 
+## Database setup
+
+`/setup` (linked from the admin sidebar as **Database Setup**) deploys and maintains the MySQL schema. It shows the connection status, which SQL files are applied, and offers:
+
+- **Run all pending** — applies every `.sql` file in `database/` that hasn't run yet (`schema.sql` + `seed.sql` on a fresh DB; future files are picked up automatically).
+- **Run schema / Run seed** — force re-run of either file (idempotent; safe to repeat).
+- **Run a query** — execute ad-hoc SQL (e.g. `SELECT * FROM users;`) and see the results.
+
+Access rules: before the DB is seeded the page is open (it is the only way in before an admin exists — optionally guarded by a `SETUP_SECRET`); once seeded it requires an **admin** login. Applied files are tracked in the `schema_migrations` table, so re-running never duplicates work.
+
 ## Tips
 
 - Log out when finished (button in the top bar). Sessions last 24 hours by default.

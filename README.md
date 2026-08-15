@@ -44,6 +44,7 @@ Pass:  Agentverse@2026   ← change immediately after first login
 | Legal      | `/privacy-policy`, `/terms`                                   |
 | SEO        | `/sitemap.xml`, `/robots.txt`                                 |
 | Admin CMS  | `/admin` + `/admin/login`                                     |
+| Setup      | `/setup` (first-run DB deploy: schema + seed)                 |
 
 ## Project structure
 
@@ -60,10 +61,10 @@ src/types/         shared TypeScript types
 ## Scripts
 
 - `npm run dev` — development server
-- `npm run build` — production build (runs TypeScript check)
-- `npm run start` — serve the production build
+- `npm run build` — production build (`next build --webpack`; webpack is used so the build also works on old-glibc hosts like Hostinger)
+- `npm run start` — serve the production build (honors `$PORT`)
 - `npm run lint` — ESLint (must pass clean)
-- `npm run fmt` — Prettier format (add to package.json if desired)
+- `npm run fmt` — Prettier format
 
 ## Documentation
 

@@ -2,10 +2,9 @@
 
 MySQL / MariaDB, database name `agentverse`, `utf8mb4` charset. Managed with `database/schema.sql` and `database/seed.sql`.
 
-- **Schema** is idempotent: it drops and recreates every table (run it first).
+- **Schema** drops and recreates every table (run it first on a fresh DB).
 - **Seed** inserts demo content: 3 posts, 8 services, 6 industries, 8 FAQs, 3 educational articles, 2 case studies, 3 jobs, 1 admin user. Run it after the schema.
-
-Shared-hosting users can import both files through phpMyAdmin.
+- **Deploying**: the recommended path is the **`/setup`** route (see [DEPLOYMENT.md](DEPLOYMENT.md)) — it applies both files idempotently and tracks every applied file in the `schema_migrations` table, so future SQL files dropped into `database/` are applied automatically on the next setup run. Shared-hosting users can also import the two files manually through phpMyAdmin.
 
 ## Tables
 
@@ -21,14 +20,14 @@ Shared-hosting users can import both files through phpMyAdmin.
 
 | Table | Purpose | Used by |
 |---|---|---|
-| `pages` | Static-page content blocks | `/about` etc. (reserved) |
-| `page_sections` | Ordered sections of a page | reserved |
+| `pages` | Custom CMS pages (title, slug, markdown body, status, SEO) | `/pages/[slug]`, admin Pages module |
+| `page_sections` | Ordered sections of a page | reserved (unused) |
 | `post_categories` | Blog categories | `/blog`, admin post form |
 | `post_tags` | Blog tags (unique by slug) | `/blog`, admin post form |
 | `posts` | Blog articles: title, slug, excerpt, markdown `content`, `featured_image`, `status` (`draft`/`published`/`scheduled`), `is_featured`, `published_at`, `reading_time` | `/blog`, `/blog/[slug]`, homepage |
 | `post_tag_relations` | Many-to-many posts ↔ tags | tag filters, related posts |
-| `educational_articles` | Learning-hub articles (`category`, markdown `content`) | `/learn/*` |
-| `case_studies` | Structured case studies (challenge/solution/technology/architecture/implementation/results/lessons) | `/case-studies` |
+| `educational_articles` | Learning-hub articles (`category`, markdown `content`) | `/learn/*`, admin Learning Hub |
+| `case_studies` | Structured case studies (challenge/solution/technology/architecture/implementation/results/lessons) | `/case-studies`, admin Case Studies module |
 | `faqs` | FAQ items (`question`, `answer`, `category`, `order_index`, `is_published`) | `/faq`, industry pages |
 | `media` | Uploaded files metadata (`path`, `url`, `mime_type`, `size_bytes`, `alt_text`) | Admin media library |
 
@@ -53,10 +52,11 @@ Shared-hosting users can import both files through phpMyAdmin.
 | Table | Purpose |
 |---|---|
 | `seo_metadata` | Overrides for `seo_title` / `meta_description` per entity (`entity_type` + `entity_id`) |
-| `redirects` | Old URL → new URL redirects (reserved) |
+| `redirects` | Old URL → new URL redirects (source/destination/status; 301→308, 302→307) |
 | `audit_logs` | Every admin mutation: `user_id`, `action`, `entity_type`, `entity_id`, `old_value`/`new_value` (JSON), IP, UA |
 | `settings` | Key/value site settings edited in `/admin/settings` |
-| `content_calendar` | Planned content (reserved) |
+| `content_calendar` | Planned content (title, keyword, type, author, status, SEO score, AEO/GEO notes) |
+| `schema_migrations` | Files applied by the `/setup` route (`file_name`, `checksum`, `applied_at`) — created by the setup tool, not by `schema.sql` |
 
 ## Key relationships
 

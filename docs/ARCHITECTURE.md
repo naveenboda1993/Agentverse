@@ -42,6 +42,10 @@ AgentVerse is a **server-rendered Next.js application** (App Router) that reads 
 3. API routes under `/api/admin/*` call `requireApiAdmin()` and, for mutations, record the action in `audit_logs`.
 4. The CMS is built from Server Components for lists (direct DB reads) plus small client components for forms/tables (`src/components/admin/*`).
 
+### Database setup (`/setup`)
+
+The `/setup` page + `/api/setup` route deploy and maintain the schema on any environment (local, or shared hosts like Hostinger that deny `CREATE DATABASE`). It reads `.sql` files from `database/`, applies pending ones (schema first, then seed), tracks them in the `schema_migrations` table, and can run ad-hoc SQL. Access: open before the DB is seeded (guarded by `SETUP_SECRET` if set), admin-only afterwards. Logic lives in `src/lib/setup.ts`.
+
 ## Layers
 
 | Layer | Location | Responsibility |
@@ -61,6 +65,7 @@ AgentVerse is a **server-rendered Next.js application** (App Router) that reads 
 - **Validation**: every public and admin input goes through zod schemas before touching the DB (SQL is parameterized everywhere).
 - **Rate limiting**: in-memory limiter on `/api/admin/login` and `/api/contact`.
 - **Uploads**: MIME allow-list + 8 MB cap for media; 5 MB + MIME allow-list for resumes; files renamed to UUIDs.
+- **Setup**: `/setup` is open only while the DB is unseeded (first-run bootstrap), then locked to `admin`. Set `SETUP_SECRET` to guard the bootstrap window.
 - **Headers**: `next.config.mjs` adds CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS (production).
 - **robots.txt** disallows `/admin`.
 

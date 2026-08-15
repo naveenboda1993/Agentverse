@@ -19,9 +19,10 @@ Copy `.env.example` → `.env.local` and fill in real values. Never commit `.env
 | Variable | Default | Notes |
 |---|---|---|
 | `DB_CONNECTION_LIMIT` | `10` | Connection-pool size. Keep ≤ 10 on shared hosting. |
-| `ADMIN_EMAIL` | `admin@agentverseai.in` | Default admin email used by `database/seed.sql`. |
-| `ADMIN_PASSWORD` | — | Default admin password used by `database/seed.sql`. |
+| `ADMIN_EMAIL` | `admin@agentverseai.in` | Documented default admin email created by `database/seed.sql`. |
+| `ADMIN_PASSWORD` | — | Documented default admin password (`Agentverse@2026`). **Note:** the seed stores a pre-hashed password; change the hash in `seed.sql` (or via the `/setup` query box) if you want a different default. |
 | `AUTH_SESSION_HOURS` | `24` | Admin session lifetime in hours. |
+| `SETUP_SECRET` | *(empty)* | Optional shared secret protecting the `/setup` route **before** the DB is seeded. When set, first-run setup calls must send `x-setup-secret`. After seeding, `/setup` requires an admin login regardless. |
 | `UPLOAD_DIR` | `./public/uploads` | Writable folder for media + resumes. Set an absolute path in production. |
 | `NEXT_PUBLIC_GA_ID` | *(empty)* | Google Analytics 4 Measurement ID → injects gtag. |
 | `NEXT_PUBLIC_CLARITY_ID` | *(empty)* | Microsoft Clarity ID → injects Clarity script. |

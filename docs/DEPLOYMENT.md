@@ -4,14 +4,27 @@ The site is a standard Node.js Next.js app backed by MySQL. It does **not** requ
 
 ## 1. Shared hosting (cPanel / Hostinger / SiteGround)
 
+**Node version**
+
+Next.js 16 requires **Node ≥ 20.9** (`engines` is set in `package.json`, so Node-version-aware hosts pick it up automatically). On Hostinger, verify the build settings select Node 20, 22, or 24 — a Node 18 build will fail the engine check.
+
 **Database**
-1. Create a MySQL database and a user (grant all privileges on the new DB).
-2. phpMyAdmin → Import → `database/schema.sql`, then `database/seed.sql`.
+
+Easiest path: deploy the app, then visit **`/setup`** and click **Run all pending**. It connects with your `DB_*` env vars, applies `schema.sql` then `seed.sql` (idempotently), tracks applied files in the `schema_migrations` table, and can also run ad-hoc SQL. Useful for shared hosts where `CREATE DATABASE` is denied — the setup route strips those statements automatically.
+
+Alternatively, import manually through phpMyAdmin: select your database → Import → `database/schema.sql`, then `database/seed.sql`.
 
 **Node app**
-1. Upload the project files (excluding `.git`, `node_modules`, `.next`, `.env.local`).
-2. Run `npm install --omit=dev` and `npm run build` from the terminal or a build-hook.
-3. Start with `npm run start -- -p 8080` (Node 20.9+ / 22 required) and point a reverse proxy / `.htaccess` rule at it.
+
+1. Push/upload the project files (excluding `.git`, `node_modules`, `.next`, `.env.local`).
+2. Run `npm ci` and `npm run build` (devDependencies like `typescript`/`sharp` are needed for the build, so don't use `--omit=dev`).
+3. Start with `npm run start` (the script already honors `$PORT`) and point a reverse proxy / `.htaccess` rule at it.
+
+**Old-glibc hosts (e.g. Hostinger)**
+
+Hostinger's build server ships glibc < 2.29, so Next's native SWC/Turbopack bindings cannot load. Two fixes are already in the repo:
+- `next.config.mjs` (plain ESM, no SWC compilation needed) instead of `next.config.ts`
+- `npm run build` runs **`next build --webpack`** — webpack works through the wasm SWC fallback that the old-glibc host *can* run. Builds are slower than Turbopack; expect several minutes.
 
 **.htaccess (Apache proxy example)**
 ```apache
