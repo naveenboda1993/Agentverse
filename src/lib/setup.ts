@@ -166,13 +166,15 @@ async function runFile(
     return `${fileName} — already applied, skipping`;
   }
 
-  if (fileName === "schema.sql" && (await schemaAlreadyApplied(conn))) {
-    await recordApplied(conn, fileName, sum);
-    return `${fileName} — tables already present, recorded as applied`;
-  }
-  if (fileName === "seed.sql" && (await seedAlreadyApplied(conn))) {
-    await recordApplied(conn, fileName, sum);
-    return `${fileName} — seed data already present, recorded as applied`;
+  if (!force) {
+    if (fileName === "schema.sql" && (await schemaAlreadyApplied(conn))) {
+      await recordApplied(conn, fileName, sum);
+      return `${fileName} — tables already present, recorded as applied`;
+    }
+    if (fileName === "seed.sql" && (await seedAlreadyApplied(conn))) {
+      await recordApplied(conn, fileName, sum);
+      return `${fileName} — seed data already present, recorded as applied`;
+    }
   }
 
   try {

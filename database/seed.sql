@@ -53,7 +53,8 @@ INSERT INTO settings (setting_key, setting_value, setting_group, is_public) VALU
   ('newsletter_enabled', '1', 'general', 0),
   ('ga_measurement_id', 'G-V2ZJ955MTX', 'analytics', 0),
   ('clarity_id', '', 'analytics', 0),
-  ('plausible_domain', '', 'analytics', 0);
+  ('plausible_domain', '', 'analytics', 0)
+ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
 
 -- ---------------------------------------------------------------------
 -- Services
