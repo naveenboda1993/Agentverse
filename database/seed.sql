@@ -51,7 +51,7 @@ INSERT INTO settings (setting_key, setting_value, setting_group, is_public) VALU
   ('meta_keywords', 'AI Agents, AI Assistants, Generative AI, Business Automation, AI Integration, Custom Software', 'general', 0),
   ('contact_form_enabled', '1', 'general', 0),
   ('newsletter_enabled', '1', 'general', 0),
-  ('ga_measurement_id', '', 'analytics', 0),
+  ('ga_measurement_id', 'G-V2ZJ955MTX', 'analytics', 0),
   ('clarity_id', '', 'analytics', 0),
   ('plausible_domain', '', 'analytics', 0);
 
