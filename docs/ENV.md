@@ -27,6 +27,7 @@ Copy `.env.example` → `.env.local` and fill in real values. Never commit `.env
 | `NEXT_PUBLIC_GA_ID` | *(empty)* | Google Analytics 4 Measurement ID → injects gtag. |
 | `NEXT_PUBLIC_CLARITY_ID` | *(empty)* | Microsoft Clarity ID → injects Clarity script. |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | *(empty)* | Plausible analytics domain → injects Plausible script. |
+| `NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL` | *(empty)* | n8n Chat Trigger webhook URL. When set, enables the AI chatbot widget on all public pages. Expects n8n to return `{ output: "..." }` or `{ reply: "..." }` from the webhook response. |
 | `SMTP_HOST` | *(empty)* | SMTP server for email notifications. When empty, submissions are only stored in MySQL. |
 | `SMTP_PORT` | `587` | SMTP port. |
 | `SMTP_USER` | *(empty)* | SMTP username. |

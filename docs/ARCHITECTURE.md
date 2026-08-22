@@ -8,12 +8,13 @@ AgentVerse is a **server-rendered Next.js application** (App Router) that reads 
 ┌─────────────────────────────┐        ┌──────────────────────────────┐
 │  Browser                    │  HTTP  │  Next.js 16 (Node runtime)   │
 │  Public pages + /admin CMS  │ ─────► │  App Router                  │
-└─────────────────────────────┘        │  • Server Components render  │
-                                       │    pages from MySQL at req.  │
+│  + Chat Widget (client)     │        │  • Server Components render  │
+└─────────────────────────────┘        │    pages from MySQL at req.  │
                                        │  • Route handlers = REST API │
-                                       │  • /admin uses JWT cookie    │
-                                       └──────────┬───────────────────┘
-                                                  │ mysql2/promise pool
+┌─────────────────────────────┐        │  • /admin uses JWT cookie    │
+│  n8n (external)             │ ◄────► │  • Chat widget → n8n webhook │
+│  Webhook + Google Gemini    │        └──────────┬───────────────────┘
+└─────────────────────────────┘                   │ mysql2/promise pool
                                        ┌──────────▼───────────────────┐
                                        │  MySQL / MariaDB             │
                                        │  24 tables (database/schema) │
@@ -46,6 +47,20 @@ AgentVerse is a **server-rendered Next.js application** (App Router) that reads 
 
 The `/setup` page + `/api/setup` route deploy and maintain the schema on any environment (local, or shared hosts like Hostinger that deny `CREATE DATABASE`). It reads `.sql` files from `database/`, applies pending ones (schema first, then seed), tracks them in the `schema_migrations` table, and can run ad-hoc SQL. Access: open before the DB is seeded (guarded by `SETUP_SECRET` if set), admin-only afterwards. Logic lives in `src/lib/setup.ts`.
 
+### AI Chatbot (n8n integration)
+
+The site includes a floating chat widget (`src/components/chat/`) that connects to an external n8n workflow via a webhook.
+
+1. The `ChatWidget` component renders a floating button (bottom-right). Clicking it expands a chat panel.
+2. User messages are POSTed as JSON `{ message, history }` to `NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL`.
+3. The n8n workflow receives the webhook, processes it through an AI Agent node (powered by Google Gemini), and responds via "Respond to Webhook".
+4. The widget expects `{ output: "..." }`, `{ reply: "..." }`, `{ text: "..." }`, or `{ message: "..." }` in the response body.
+5. Messages are persisted in `localStorage` (max 50) for cross-page continuity.
+6. After 3+ user messages, a lead-capture email form appears (submits to `/api/newsletter`).
+7. Quick-reply suggestion chips are shown before the first user message.
+
+The chatbot is entirely client-rendered (`ssr: false`) and only activates when `NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL` is set.
+
 ## Layers
 
 | Layer | Location | Responsibility |
@@ -55,7 +70,7 @@ The `/setup` page + `/api/setup` route deploy and maintain the schema on any env
 | Data layer | `src/lib/content.ts` | Typed queries for public content |
 | Repository | `src/lib/db.ts` | Connection pool + typed query helpers |
 | Domain helpers | `src/lib/seo.ts`, `schema.tsx`, `auth.ts`, `validation.ts` | Cross-cutting concerns |
-| UI | `src/components/` | Header/Footer, homepage sections, forms, admin |
+| UI | `src/components/` | Header/Footer, homepage sections, forms, admin, chat widget |
 
 ## Security model
 

@@ -43,6 +43,7 @@ Pass:  Agentverse@2026   ← change immediately after first login
 | Company    | `/about`, `/case-studies`, `/faq`, `/careers`, `/contact`     |
 | Legal      | `/privacy-policy`, `/terms`                                   |
 | SEO        | `/sitemap.xml`, `/robots.txt`                                 |
+| Chatbot    | `/unsubscribe`, floating widget on all public pages           |
 | Admin CMS  | `/admin` + `/admin/login`                                     |
 | Setup      | `/setup` (first-run DB deploy: schema + seed)                 |
 
@@ -53,7 +54,7 @@ database/          schema.sql (24 tables) and seed.sql (demo content + admin use
 docs/              architecture, database, API, deployment, env, CMS, SEO, backup
 public/logos/      resized brand assets
 src/app/           routes; (site) = public layout, admin/ = CMS, api/ = route handlers
-src/components/    layout, homepage sections, forms, admin UI
+src/components/    layout, homepage sections, forms, admin UI, chat widget
 src/lib/           db pool, content data layer, auth, validation (zod), SEO helpers
 src/types/         shared TypeScript types
 ```
@@ -81,4 +82,4 @@ See the [`docs/`](docs/) folder:
 
 ## Tech stack
 
-Next.js 16.3.1 · React 19 · TypeScript (strict) · Tailwind CSS v4 · anime.js 4 · mysql2 · bcryptjs · zod · jose (JWT) · react-markdown · remark-gfm
+Next.js 16.3.1 · React 19 · TypeScript (strict) · Tailwind CSS v4 · anime.js 4 · mysql2 · bcryptjs · zod · jose (JWT) · react-markdown · remark-gfm · n8n chatbot integration
