@@ -21,6 +21,8 @@ export type Service = {
   updated_at?: Date;
   seo_title?: string;
   meta_description?: string;
+  canonical_url?: string;
+  og_image?: string;
 };
 
 export type Industry = {
@@ -34,6 +36,8 @@ export type Industry = {
   updated_at?: Date;
   seo_title?: string;
   meta_description?: string;
+  canonical_url?: string;
+  og_image?: string;
 };
 
 export type Faq = {
@@ -63,6 +67,8 @@ export type Post = {
   is_featured: boolean;
   seo_title?: string;
   meta_description?: string;
+  canonical_url?: string;
+  og_image?: string;
 };
 
 export type EducationalArticle = {
@@ -77,6 +83,8 @@ export type EducationalArticle = {
   reading_time: number;
   seo_title?: string;
   meta_description?: string;
+  canonical_url?: string;
+  og_image?: string;
 };
 
 export type CaseStudy = {
@@ -95,6 +103,10 @@ export type CaseStudy = {
   lessons: string;
   status: string;
   published_at: Date | null;
+  seo_title?: string;
+  meta_description?: string;
+  canonical_url?: string;
+  og_image?: string;
 };
 
 export type ContactSubmission = {

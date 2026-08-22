@@ -5,6 +5,7 @@ type SeoOptions = {
   title: string;
   description: string;
   path?: string;
+  canonicalUrl?: string;
   type?: "website" | "article" | "profile";
   publishedTime?: string;
   modifiedTime?: string;
@@ -18,6 +19,7 @@ export function buildMetadata(opts: SeoOptions): Metadata {
     title,
     description,
     path = "",
+    canonicalUrl,
     type = "website",
     publishedTime,
     modifiedTime,
@@ -27,13 +29,14 @@ export function buildMetadata(opts: SeoOptions): Metadata {
   } = opts;
 
   const url = `${siteConfig.url}${path}`;
+  const canonical = canonicalUrl || url;
   const image = images?.[0] ?? `${siteConfig.url}/og-default.png`;
 
   return {
     title,
     description,
     keywords: keywords ?? siteConfig.keywords,
-    alternates: { canonical: url },
+    alternates: { canonical },
     robots: {
       index: !noindex,
       follow: !noindex,

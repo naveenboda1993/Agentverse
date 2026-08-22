@@ -21,6 +21,8 @@ export async function generateMetadata({
     title: page.seo_title || page.title,
     description: page.meta_description || page.title,
     path: `/pages/${slug}`,
+    canonicalUrl: page.canonical_url || undefined,
+    images: page.og_image ? [page.og_image] : undefined,
   });
 }
 

@@ -21,7 +21,13 @@ export async function generateMetadata({
   if (!industry) return {};
   const title = industry.seo_title || `${industry.title} AI Solutions`;
   const description = industry.meta_description || industry.short_description;
-  return buildMetadata({ title, description, path: `/industries/${slug}` });
+  return buildMetadata({
+    title,
+    description,
+    path: `/industries/${slug}`,
+    canonicalUrl: industry.canonical_url || undefined,
+    images: industry.og_image ? [industry.og_image] : undefined,
+  });
 }
 
 export default async function IndustryPage({ params }: { params: Promise<{ slug: string }> }) {

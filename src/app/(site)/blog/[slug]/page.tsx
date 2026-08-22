@@ -26,9 +26,10 @@ export async function generateMetadata({
     title: post.seo_title || post.title,
     description: post.meta_description || post.excerpt || post.title,
     path: `/blog/${slug}`,
+    canonicalUrl: post.canonical_url || undefined,
     type: "article",
     publishedTime: post.published_at ? new Date(post.published_at).toISOString() : undefined,
-    images: post.featured_image ? [post.featured_image] : undefined,
+    images: post.og_image ? [post.og_image] : post.featured_image ? [post.featured_image] : undefined,
   });
 }
 

@@ -1,22 +1,28 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Page Not Found",
+  robots: { index: false, follow: false },
+};
 
 export default function NotFound() {
   return (
-    <section className="flex min-h-[70vh] items-center pt-24">
-      <div className="container-x text-center">
-        <p className="font-display text-7xl font-bold text-azure/30 sm:text-9xl">404</p>
-        <h1 className="mt-4 text-3xl font-bold text-ink">Page not found</h1>
-        <p className="mx-auto mt-3 max-w-md text-muted">
-          The page you are looking for does not exist or has moved.
-        </p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Link href="/" className="btn-primary">
-            Back to Home
-          </Link>
-          <Link href="/services" className="btn-outline">
-            Explore Solutions
-          </Link>
-        </div>
+    <section className="flex min-h-[60vh] flex-col items-center justify-center bg-mist px-5 text-center">
+      <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-deep">
+        404
+      </p>
+      <h1 className="text-4xl font-bold text-ink sm:text-5xl">Page not found</h1>
+      <p className="mt-4 max-w-md text-lg text-muted">
+        The page you are looking for does not exist or has been moved.
+      </p>
+      <div className="mt-8 flex gap-3">
+        <Link href="/" className="btn-primary">
+          Go home
+        </Link>
+        <Link href="/contact" className="btn-outline">
+          Contact us
+        </Link>
       </div>
     </section>
   );

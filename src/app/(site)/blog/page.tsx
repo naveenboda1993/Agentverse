@@ -8,6 +8,8 @@ import { Reveal } from "@/components/animations";
 
 export const dynamic = "force-dynamic";
 
+const PER_PAGE = 9;
+
 export const metadata: Metadata = buildMetadata({
   title: "Blog — AI Agents, Automation & AI Development",
   description:
@@ -18,9 +20,10 @@ export const metadata: Metadata = buildMetadata({
 export default async function BlogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; tag?: string; q?: string }>;
+  searchParams: Promise<{ category?: string; tag?: string; q?: string; page?: string }>;
 }) {
-  const { category, tag, q } = await searchParams;
+  const { category, tag, q, page } = await searchParams;
+  const currentPage = Math.max(1, Number(page) || 1);
   const posts = await getPublishedPosts();
   const categories = await getCategories();
   const tags = await getTags();
@@ -32,6 +35,20 @@ export default async function BlogPage({
     if (q && !(p.title + p.excerpt).toLowerCase().includes(q.toLowerCase())) return false;
     return true;
   });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginated = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
+
+  function pageHref(p: number) {
+    const params = new URLSearchParams();
+    if (category) params.set("category", category);
+    if (tag) params.set("tag", tag);
+    if (q) params.set("q", q);
+    if (p > 1) params.set("page", String(p));
+    const qs = params.toString();
+    return `/blog${qs ? `?${qs}` : ""}`;
+  }
 
   return (
     <>
@@ -77,6 +94,8 @@ export default async function BlogPage({
               ))}
             </div>
             <form action="/blog" method="get" className="flex w-full max-w-xs gap-2">
+              {category && <input type="hidden" name="category" value={category} />}
+              {tag && <input type="hidden" name="tag" value={tag} />}
               <input
                 type="search"
                 name="q"
@@ -99,7 +118,7 @@ export default async function BlogPage({
           )}
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((post, i) => (
+            {paginated.map((post, i) => (
               <Reveal key={post.id} delay={(i % 3) * 80}>
                 <Link
                   href={`/blog/${post.slug}`}
@@ -124,6 +143,40 @@ export default async function BlogPage({
               </Reveal>
             ))}
           </div>
+
+          {totalPages > 1 && (
+            <nav className="mt-12 flex items-center justify-center gap-2" aria-label="Blog pagination">
+              {safePage > 1 && (
+                <Link
+                  href={pageHref(safePage - 1)}
+                  className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-deep hover:text-deep"
+                >
+                  ← Previous
+                </Link>
+              )}
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                <Link
+                  key={p}
+                  href={pageHref(p)}
+                  className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                    p === safePage
+                      ? "bg-deep text-white"
+                      : "border border-line bg-white text-ink hover:border-deep hover:text-deep"
+                  }`}
+                >
+                  {p}
+                </Link>
+              ))}
+              {safePage < totalPages && (
+                <Link
+                  href={pageHref(safePage + 1)}
+                  className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-deep hover:text-deep"
+                >
+                  Next →
+                </Link>
+              )}
+            </nav>
+          )}
 
           <div className="mt-10">
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">

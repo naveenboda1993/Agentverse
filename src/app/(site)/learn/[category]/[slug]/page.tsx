@@ -24,7 +24,9 @@ export async function generateMetadata({
     title: article.seo_title || article.title,
     description: article.meta_description || article.excerpt || article.title,
     path: `/learn/${category}/${slug}`,
+    canonicalUrl: article.canonical_url || undefined,
     type: "article",
+    images: article.og_image ? [article.og_image] : undefined,
   });
 }
 

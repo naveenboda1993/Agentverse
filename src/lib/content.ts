@@ -22,7 +22,7 @@ export async function getSiteSettings(): Promise<Record<string, string>> {
 }
 
 export async function getPublishedServices(): Promise<Service[]> {  const rows = await query<Service>(
-    `SELECT s.*, seo.seo_title, seo.meta_description
+    `SELECT s.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM services s
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'service' AND seo.entity_id = s.id
      WHERE s.status = 'published'
@@ -33,7 +33,7 @@ export async function getPublishedServices(): Promise<Service[]> {  const rows =
 
 export async function getServiceBySlug(slug: string): Promise<Service | null> {
   return queryOne<Service>(
-    `SELECT s.*, seo.seo_title, seo.meta_description
+    `SELECT s.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM services s
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'service' AND seo.entity_id = s.id
      WHERE s.slug = ? AND s.status = 'published'`,
@@ -43,7 +43,7 @@ export async function getServiceBySlug(slug: string): Promise<Service | null> {
 
 export async function getPublishedIndustries(): Promise<Industry[]> {
   return query<Industry>(
-    `SELECT i.*, seo.seo_title, seo.meta_description
+    `SELECT i.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM industries i
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'industry' AND seo.entity_id = i.id
      WHERE i.status = 'published'
@@ -53,7 +53,7 @@ export async function getPublishedIndustries(): Promise<Industry[]> {
 
 export async function getIndustryBySlug(slug: string): Promise<Industry | null> {
   return queryOne<Industry>(
-    `SELECT i.*, seo.seo_title, seo.meta_description
+    `SELECT i.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM industries i
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'industry' AND seo.entity_id = i.id
      WHERE i.slug = ? AND i.status = 'published'`,
@@ -73,7 +73,7 @@ const POST_SELECT = `SELECT p.id, p.title, p.slug, p.excerpt, p.content, p.featu
             p.status, p.is_featured, p.published_at, p.reading_time,
             u.name AS author,
             c.name AS category, c.slug AS category_slug,
-            seo.seo_title, seo.meta_description
+            seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM posts p
      LEFT JOIN users u ON u.id = p.author_id
      LEFT JOIN post_categories c ON c.id = p.category_id
@@ -165,7 +165,7 @@ export async function getTags(): Promise<{ name: string; slug: string; count: nu
 
 export async function getPublishedLearnArticles(): Promise<EducationalArticle[]> {
   return query<EducationalArticle>(
-    `SELECT a.*, seo.seo_title, seo.meta_description
+    `SELECT a.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM educational_articles a
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'learn' AND seo.entity_id = a.id
      WHERE a.status = 'published' AND a.published_at IS NOT NULL
@@ -175,7 +175,7 @@ export async function getPublishedLearnArticles(): Promise<EducationalArticle[]>
 
 export async function getLearnArticleBySlug(slug: string): Promise<EducationalArticle | null> {
   return queryOne<EducationalArticle>(
-    `SELECT a.*, seo.seo_title, seo.meta_description
+    `SELECT a.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM educational_articles a
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'learn' AND seo.entity_id = a.id
      WHERE a.slug = ? AND a.status = 'published'`,
@@ -193,15 +193,22 @@ export async function getLearnCategories(): Promise<string[]> {
 
 export async function getPublishedCaseStudies(): Promise<CaseStudy[]> {
   return query<CaseStudy>(
-    `SELECT * FROM case_studies WHERE status = 'published'
-     ORDER BY published_at DESC`
+    `SELECT cs.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
+     FROM case_studies cs
+     LEFT JOIN seo_metadata seo ON seo.entity_type = 'case_study' AND seo.entity_id = cs.id
+     WHERE cs.status = 'published'
+     ORDER BY cs.published_at DESC`
   );
 }
 
 export async function getCaseStudyBySlug(slug: string): Promise<CaseStudy | null> {
-  return queryOne<CaseStudy>(`SELECT * FROM case_studies WHERE slug = ? AND status = 'published'`, [
-    slug,
-  ]);
+  return queryOne<CaseStudy>(
+    `SELECT cs.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
+     FROM case_studies cs
+     LEFT JOIN seo_metadata seo ON seo.entity_type = 'case_study' AND seo.entity_id = cs.id
+     WHERE cs.slug = ? AND cs.status = 'published'`,
+    [slug]
+  );
 }
 
 export type CmsPage = {
@@ -214,11 +221,13 @@ export type CmsPage = {
   published_at: Date | null;
   seo_title?: string;
   meta_description?: string;
+  canonical_url?: string;
+  og_image?: string;
 };
 
 export async function getPublishedPageBySlug(slug: string): Promise<CmsPage | null> {
   return queryOne<CmsPage>(
-    `SELECT p.*, seo.seo_title, seo.meta_description
+    `SELECT p.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM pages p
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'page' AND seo.entity_id = p.id
      WHERE p.slug = ? AND p.status = 'published'`,

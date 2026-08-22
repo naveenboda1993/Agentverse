@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { SettingsForm } from "@/components/admin/SettingsForm";
+import { ChangePasswordForm } from "@/components/admin/ChangePasswordForm";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,9 @@ export default async function AdminSettingsPage() {
         </p>
       </div>
       <SettingsForm initial={map} />
+      <div className="mt-10">
+        <ChangePasswordForm />
+      </div>
     </div>
   );
 }

@@ -20,7 +20,13 @@ export async function generateMetadata({
   if (!service) return {};
   const title = service.seo_title || `${service.title} | AgentVerse Technologies`;
   const description = service.meta_description || service.short_description;
-  return buildMetadata({ title, description, path: `/services/${slug}` });
+  return buildMetadata({
+    title,
+    description,
+    path: `/services/${slug}`,
+    canonicalUrl: service.canonical_url || undefined,
+    images: service.og_image ? [service.og_image] : undefined,
+  });
 }
 
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {

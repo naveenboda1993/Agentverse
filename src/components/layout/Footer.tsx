@@ -147,6 +147,9 @@ export async function Footer() {
             <div className="mt-4">
               <NewsletterForm />
             </div>
+            <Link href="/unsubscribe" className="mt-3 inline-block text-xs text-white/40 hover:text-azure">
+              Unsubscribe
+            </Link>
           </div>
         </div>
 
