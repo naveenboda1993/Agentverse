@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { ChatWidgetWrapper } from "@/components/chat/ChatWidgetWrapper";
 import { siteConfig } from "@/lib/site";
 import { getSiteSettings } from "@/lib/content";
 import { JsonLd, organizationSchema, websiteSchema } from "@/lib/schema";
@@ -51,6 +52,7 @@ const plausibleDomain = (settings.plausible_domain || process.env.NEXT_PUBLIC_PL
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
+      <ChatWidgetWrapper />
 
       {gaId && (
         <>
