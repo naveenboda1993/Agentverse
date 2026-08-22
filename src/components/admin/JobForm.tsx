@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CareerJob } from "@/types";
+import { RichTextEditor } from "./RichTextEditor";
 
 const EMPTY = {
   title: "",
@@ -120,9 +121,18 @@ export function JobForm({ job }: JobFormProps) {
       </div>
 
       <div className="mt-4 grid gap-4">
-        {input("description", "Description", "Write a short intro for the role", true)}
-        {input("responsibilities", "Responsibilities", "One bullet per line with • or -", true)}
-        {input("requirements", "Requirements", "One bullet per line with • or -", true)}
+        <div>
+          <label className="label">Description</label>
+          <RichTextEditor value={form.description} onChange={(v) => set("description", v)} placeholder="Write a short intro for the role" />
+        </div>
+        <div>
+          <label className="label">Responsibilities</label>
+          <RichTextEditor value={form.responsibilities} onChange={(v) => set("responsibilities", v)} placeholder="Key responsibilities for this role" />
+        </div>
+        <div>
+          <label className="label">Requirements</label>
+          <RichTextEditor value={form.requirements} onChange={(v) => set("requirements", v)} placeholder="Required skills and qualifications" />
+        </div>
       </div>
 
       <div className="mt-4 flex items-center gap-2">

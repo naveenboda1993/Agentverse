@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { RichTextEditor } from "./RichTextEditor";
 
 type PageRecord = {
   id: number;
@@ -90,13 +91,11 @@ export function PageForm({ page }: { page?: PageRecord }) {
       </div>
 
       <div className="mt-4">
-        <label className="label">Content (Markdown)</label>
-        <textarea
-          className="textarea"
-          rows={18}
+        <label className="label">Content</label>
+        <RichTextEditor
           value={form.content}
-          onChange={(e) => set("content", e.target.value)}
-          placeholder={"## Heading\n\nWrite the page body using Markdown.\n\nPages render at /pages/[slug]."}
+          onChange={(v) => set("content", v)}
+          placeholder="Write the page body content…"
         />
       </div>
 

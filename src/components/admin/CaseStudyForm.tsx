@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CaseStudy } from "@/types";
+import { RichTextEditor } from "./RichTextEditor";
 
 export function CaseStudyForm({ caseStudy }: { caseStudy?: CaseStudy }) {
   const router = useRouter();
@@ -90,13 +91,34 @@ export function CaseStudyForm({ caseStudy }: { caseStudy?: CaseStudy }) {
       </div>
 
       <div className="mt-4 grid gap-4">
-        {input("challenge", "Challenge", "Markdown: the problem the client faced", true)}
-        {input("solution", "Solution", "Markdown: what we built and how", true)}
-        {input("technology", "Technology", "Markdown: stack and tools used", true)}
-        {input("architecture", "Architecture", "Markdown: system architecture overview", true)}
-        {input("implementation", "Implementation", "Markdown: delivery and rollout", true)}
-        {input("results", "Results", "Markdown: outcomes, metrics, impact", true)}
-        {input("lessons", "Lessons", "Markdown: what we learned", true)}
+        <div>
+          <label className="label">Challenge</label>
+          <RichTextEditor value={form.challenge} onChange={(v) => set("challenge", v)} placeholder="The problem the client faced" />
+        </div>
+        <div>
+          <label className="label">Solution</label>
+          <RichTextEditor value={form.solution} onChange={(v) => set("solution", v)} placeholder="What we built and how" />
+        </div>
+        <div>
+          <label className="label">Technology</label>
+          <RichTextEditor value={form.technology} onChange={(v) => set("technology", v)} placeholder="Stack and tools used" />
+        </div>
+        <div>
+          <label className="label">Architecture</label>
+          <RichTextEditor value={form.architecture} onChange={(v) => set("architecture", v)} placeholder="System architecture overview" />
+        </div>
+        <div>
+          <label className="label">Implementation</label>
+          <RichTextEditor value={form.implementation} onChange={(v) => set("implementation", v)} placeholder="Delivery and rollout" />
+        </div>
+        <div>
+          <label className="label">Results</label>
+          <RichTextEditor value={form.results} onChange={(v) => set("results", v)} placeholder="Outcomes, metrics, impact" />
+        </div>
+        <div>
+          <label className="label">Lessons</label>
+          <RichTextEditor value={form.lessons} onChange={(v) => set("lessons", v)} placeholder="What we learned" />
+        </div>
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">

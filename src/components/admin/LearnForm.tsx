@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { EducationalArticle } from "@/types";
+import { RichTextEditor } from "./RichTextEditor";
 
 export function LearnForm({ article }: { article?: EducationalArticle }) {
   const router = useRouter();
@@ -82,7 +83,14 @@ export function LearnForm({ article }: { article?: EducationalArticle }) {
 
       <div className="mt-4 grid gap-4">
         {input("excerpt", "Excerpt", "One or two sentence summary", true)}
-        {input("content", "Content (Markdown)", "## Section\n\nWrite the article body using Markdown.", true)}
+        <div>
+          <label className="label">Content</label>
+          <RichTextEditor
+            value={form.content}
+            onChange={(v) => set("content", v)}
+            placeholder="Write the article body…"
+          />
+        </div>
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">

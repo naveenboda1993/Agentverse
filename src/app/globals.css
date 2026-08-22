@@ -196,3 +196,26 @@ select:focus-visible {
 .table-wrap td {
   @apply border-t border-line px-4 py-3 align-top;
 }
+
+/* Quill editor overrides to match admin design system */
+.ql-toolbar.ql-snow {
+  @apply rounded-t-xl border border-line bg-mist/50 font-sans;
+}
+.ql-container.ql-snow {
+  @apply rounded-b-xl border border-t-0 border-line bg-white font-sans text-sm text-ink;
+}
+.ql-editor {
+  @apply min-h-[200px] leading-relaxed;
+}
+.ql-editor.ql-blank::before {
+  @apply text-muted/60 not-italic;
+}
+.ql-snow .ql-picker {
+  @apply text-sm;
+}
+.ql-snow a {
+  @apply text-deep underline;
+}
+.ql-code-block {
+  @apply rounded-lg bg-mist p-3 text-sm;
+}

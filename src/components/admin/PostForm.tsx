@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { RichTextEditor } from "./RichTextEditor";
 
 type PostFormProps = {
   categories: { id: number; name: string }[];
@@ -101,13 +100,11 @@ export function PostForm({ categories, post }: PostFormProps) {
         </div>
 
         <div className="card p-5">
-          <label className="label">Content (Markdown)</label>
-          <textarea
-            className="textarea min-h-80"
+          <label className="label">Content</label>
+          <RichTextEditor
             value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Write your post in Markdown…"
-            required
+            onChange={setContent}
+            placeholder="Write your post content…"
           />
         </div>
 
@@ -234,9 +231,10 @@ export function PostForm({ categories, post }: PostFormProps) {
         <details className="card p-5" open={!preview}>
           <summary className="cursor-pointer text-sm font-semibold text-ink">Live preview</summary>
           {preview ? (
-            <div className="prose-av mt-4">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
-            </div>
+            <div
+              className="prose-av mt-4"
+              dangerouslySetInnerHTML={{ __html: content }}
+            />
           ) : (
             <p className="mt-4 text-sm text-muted">Start writing to see the preview.</p>
           )}

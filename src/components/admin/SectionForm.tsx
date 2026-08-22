@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Service, Industry } from "@/types";
+import { RichTextEditor } from "./RichTextEditor";
 
 const ICONS = ["agent", "assistant", "spark", "workflow", "code", "globe", "phone", "plug"];
 
@@ -110,7 +111,14 @@ export function SectionForm({
 
       <div className="mt-4 grid gap-4">
         {input("short_description", "Short description", "One sentence shown on listing cards", true)}
-        {input("description", "Description (Markdown)", "## Section\n\nWrite body content using Markdown.", true)}
+        <div>
+          <label className="label">Description</label>
+          <RichTextEditor
+            value={form.description}
+            onChange={(v) => set("description", v)}
+            placeholder="Write the detailed description…"
+          />
+        </div>
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
