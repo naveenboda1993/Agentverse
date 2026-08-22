@@ -6,11 +6,15 @@ import { careerApplicationSchema } from "@/lib/validation";
 import { insert, queryOne } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { detectFileType } from "@/lib/uploads";
+import { requireSameOrigin } from "@/lib/admin";
 
 const MAX_RESUME_SIZE = 5 * 1024 * 1024;
 const ALLOWED_RESUME_EXTENSIONS = new Set(["pdf", "docx"]);
 
 export async function POST(request: Request) {
+  const csrf = requireSameOrigin(request);
+  if (csrf) return csrf;
+
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
   if (!rateLimit(`careers:${ip}`, 10, 60000)) {

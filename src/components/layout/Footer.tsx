@@ -105,7 +105,7 @@ export async function Footer() {
                   className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-white/70 transition-colors hover:border-azure hover:text-azure"
                 >
                   <svg
-                    className="h-4.5 w-4.5 h-5 w-5"
+                    className="h-5 w-5"
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     aria-hidden="true"

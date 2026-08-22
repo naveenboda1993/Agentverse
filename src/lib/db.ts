@@ -58,6 +58,7 @@ export function formatDate(d: Date | string | null | undefined): string {
 }
 
 export function readingTime(text: string): number {
-  const words = text.replace(/<[^>]+>/g, " ").split(/\s+/).length;
+  const stripped = text.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/gi, " ");
+  const words = stripped.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }

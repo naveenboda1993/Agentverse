@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { query, execute, insert } from "@/lib/db";
 import { requireApiAdmin, logAudit, ROLES } from "@/lib/admin";
 import bcrypt from "bcryptjs";
-import { loginSchema } from "@/lib/validation";
+import { createUserSchema } from "@/lib/validation";
 
 export async function GET() {
   const auth = await requireApiAdmin(ROLES.admin);
@@ -19,27 +19,30 @@ export async function POST(request: Request) {
   const auth = await requireApiAdmin(ROLES.admin);
   if (auth instanceof NextResponse) return auth;
 
-  const body = await request.json().catch(() => ({}));
-  const parsed = loginSchema.safeParse({
-    email: body.email,
-    password: body.password || "changeme123",
-  });
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid email or password" }, { status: 400 });
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const role = ["admin", "editor", "author", "viewer"].includes(body.role) ? body.role : "author";
-  const roleRow = await query<{ id: number }>("SELECT id FROM roles WHERE slug = ?", [role]);
+  const parsed = createUserSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Validation failed" },
+      { status: 400 }
+    );
+  }
+  const data = parsed.data;
+
+  const roleRow = await query<{ id: number }>("SELECT id FROM roles WHERE slug = ?", [data.role]);
   if (!roleRow.length) return NextResponse.json({ error: "Invalid role" }, { status: 400 });
 
-  const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : parsed.data.email;
-  if (!name) return NextResponse.json({ error: "Name cannot be empty" }, { status: 400 });
-
-  const hash = await bcrypt.hash(parsed.data.password, 12);
+  const hash = await bcrypt.hash(data.password, 12);
   try {
     const id = await insert(
       "INSERT INTO users (role_id, name, email, password_hash) VALUES (?, ?, ?, ?)",
-      [roleRow[0].id, name, parsed.data.email.toLowerCase(), hash]
+      [roleRow[0].id, data.name, data.email.toLowerCase(), hash]
     );
     await logAudit(
       auth.userId,
@@ -47,7 +50,7 @@ export async function POST(request: Request) {
       "user",
       id,
       null,
-      { email: parsed.data.email },
+      { email: data.email, name: data.name },
       request
     );
     return NextResponse.json({ success: true, id });
@@ -68,6 +71,12 @@ export async function PUT(request: Request) {
 
   const body = await request.json().catch(() => ({}));
 
+  const ALLOWED_COLUMNS: Record<string, string> = {
+    is_active: "is_active",
+    name: "name",
+    role: "role_id",
+  };
+
   const updates: string[] = [];
   const params: (string | number)[] = [];
 
@@ -85,7 +94,7 @@ export async function PUT(request: Request) {
     params.push(body.name.trim().slice(0, 120));
   }
 
-  if (body.role) {
+  if (body.role && typeof body.role === "string") {
     if (targetId === auth.userId) {
       return NextResponse.json({ error: "You cannot change your own role" }, { status: 400 });
     }

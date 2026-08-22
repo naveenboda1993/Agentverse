@@ -164,3 +164,10 @@ export const settingsSchema = z.record(
   z.enum(SETTING_KEYS),
   z.string().trim().max(2000)
 );
+
+export const createUserSchema = z.object({
+  email: z.string().trim().email().max(190),
+  password: z.string().min(8).max(200),
+  name: z.string().trim().min(2).max(120),
+  role: z.enum(["admin", "editor", "author", "viewer"]),
+});

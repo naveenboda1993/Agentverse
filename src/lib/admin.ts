@@ -1,6 +1,7 @@
 import { getSessionUser } from "./auth";
 import { NextResponse } from "next/server";
 import { insert } from "./db";
+import { siteConfig } from "./site";
 
 export type AdminContext = {
   userId: number;
@@ -8,6 +9,30 @@ export type AdminContext = {
   email: string;
   role: string;
 };
+
+/**
+ * Checks that the Origin or Referer header matches the site URL.
+ * Returns null if valid, or a 403 NextResponse if the origin is suspicious.
+ */
+export function requireSameOrigin(request: Request): NextResponse | null {
+  const origin = request.headers.get("origin");
+  const referer = request.headers.get("referer");
+  const host = request.headers.get("host");
+
+  // If no origin/referer on a mutation, allow (server-to-server, Postman, etc.)
+  if (!origin && !referer) return null;
+
+  const allowedHost = new URL(siteConfig.url).host;
+  const source = origin || referer || "";
+  try {
+    const sourceHost = new URL(source).host;
+    if (sourceHost === allowedHost || sourceHost === host) return null;
+  } catch {
+    // Malformed URL — block it
+  }
+
+  return NextResponse.json({ error: "Request origin not allowed" }, { status: 403 });
+}
 
 export const ROLES = {
   all: ["admin", "editor", "author", "viewer"],

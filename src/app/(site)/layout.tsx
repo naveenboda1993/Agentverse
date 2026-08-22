@@ -40,9 +40,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   } catch {
     // Static prerenders must not fail if the DB is temporarily unavailable.
   }
-  const gaId = settings.ga_measurement_id || process.env.NEXT_PUBLIC_GA_ID;
-  const clarityId = settings.clarity_id || process.env.NEXT_PUBLIC_CLARITY_ID;
-  const plausibleDomain = settings.plausible_domain || process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
+const gaId = (settings.ga_measurement_id || process.env.NEXT_PUBLIC_GA_ID || "").replace(/[^a-zA-Z0-9-_]/g, "");
+const clarityId = (settings.clarity_id || process.env.NEXT_PUBLIC_CLARITY_ID || "").replace(/[^a-zA-Z0-9-_]/g, "");
+const plausibleDomain = (settings.plausible_domain || process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || "").replace(/[^a-zA-Z0-9._-]/g, "");
 
   return (
     <>
