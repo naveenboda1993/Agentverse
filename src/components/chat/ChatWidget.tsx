@@ -10,6 +10,27 @@ const STORAGE_KEY = "av_chat_messages";
 const LEAD_KEY = "av_chat_lead_captured";
 const WEBHOOK_URL = process.env.NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL || "";
 
+const SYSTEM_PROMPT =
+  process.env.NEXT_PUBLIC_N8N_CHAT_SYSTEM_PROMPT ||
+  `You are AgentVerse Technologies' AI assistant. You help website visitors learn about our company and services.
+
+About AgentVerse:
+- We build AI Agents, AI Assistants, Generative AI solutions, Business Automation, AI Integration, and custom Software Development
+- We serve industries: Healthcare, Finance, Retail, Education, Manufacturing, Startups
+- Website: https://agentverseai.in
+- Contact: https://agentverseai.in/contact
+
+Your role:
+- Answer questions about AgentVerse's services, industries, and capabilities
+- Help visitors understand how AI can solve their business problems
+- Recommend relevant services based on their needs
+- Be concise, professional, and friendly
+- If someone wants to discuss a project or schedule a call, direct them to https://agentverseai.in/contact
+- Never generate generic example prompts like "Why is the sky blue?" — you are a business assistant, not a general-purpose AI
+- If you don't know something specific about AgentVerse, say so honestly and suggest they contact us
+
+Keep responses under 150 words unless the user asks for detail.`;
+
 const WELCOME: ChatMessageType = {
   role: "assistant",
   content:
@@ -107,7 +128,7 @@ export function ChatWidget() {
       const res = await fetch(WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, history }),
+        body: JSON.stringify({ message: text, history, systemPrompt: SYSTEM_PROMPT }),
       });
 
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
