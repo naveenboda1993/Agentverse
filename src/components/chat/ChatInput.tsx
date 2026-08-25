@@ -5,9 +5,10 @@ import { useState, useRef, useEffect } from "react";
 type Props = {
   onSend: (message: string) => void;
   disabled: boolean;
+  placeholder?: string;
 };
 
-export function ChatInput({ onSend, disabled }: Props) {
+export function ChatInput({ onSend, disabled, placeholder = "Type your message…" }: Props) {
   const [text, setText] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -39,7 +40,7 @@ export function ChatInput({ onSend, disabled }: Props) {
         ref={textareaRef}
         rows={1}
         className="max-h-[120px] min-h-[40px] flex-1 resize-none rounded-xl border border-line bg-mist px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:border-deep focus:outline-none"
-        placeholder="Type your message…"
+        placeholder={placeholder}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}

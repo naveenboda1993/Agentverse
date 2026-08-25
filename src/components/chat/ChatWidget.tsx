@@ -8,6 +8,7 @@ import { LeadCapture } from "./LeadCapture";
 
 const STORAGE_KEY = "av_chat_messages";
 const LEAD_KEY = "av_chat_lead_captured";
+const STATUS_KEY = "av_chat_status";
 const WEBHOOK_URL = process.env.NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL || "";
 
 const SYSTEM_PROMPT =
@@ -38,6 +39,13 @@ const WELCOME: ChatMessageType = {
   timestamp: Date.now(),
 };
 
+const OFFLINE_MSG: ChatMessageType = {
+  role: "assistant",
+  content:
+    "Our AI assistant is currently offline. Please leave us a message at https://agentverseai.in/contact and we'll get back to you shortly.",
+  timestamp: Date.now(),
+};
+
 function loadMessages(): ChatMessageType[] {
   if (typeof window === "undefined") return [];
   try {
@@ -59,14 +67,36 @@ function saveMessages(msgs: ChatMessageType[]) {
   }
 }
 
+async function checkN8nStatus(): Promise<boolean> {
+  if (!WEBHOOK_URL) return false;
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: "__health_check__",
+        history: [],
+        systemPrompt: SYSTEM_PROMPT,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessageType[]>([]);
   const [loading, setLoading] = useState(false);
   const [showLead, setShowLead] = useState(false);
+  const [online, setOnline] = useState<boolean | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
+  const checking = useRef(false);
 
+  // Load messages on mount
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
@@ -78,8 +108,47 @@ export function ChatWidget() {
       saveMessages([WELCOME]);
     }
     if (localStorage.getItem(LEAD_KEY)) setShowLead(true);
+    // Restore last known status from cache
+    try {
+      const cached = sessionStorage.getItem(STATUS_KEY);
+      if (cached !== null) setOnline(cached === "1");
+    } catch {
+      /* ignore */
+    }
   }, []);
 
+  // Health check on open
+  useEffect(() => {
+    if (!open || checking.current) return;
+    checking.current = true;
+    (async () => {
+      const ok = await checkN8nStatus();
+      setOnline(ok);
+      try {
+        sessionStorage.setItem(STATUS_KEY, ok ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      checking.current = false;
+    })();
+  }, [open]);
+
+  // Re-check every 60s while open
+  useEffect(() => {
+    if (!open) return;
+    const id = setInterval(async () => {
+      const ok = await checkN8nStatus();
+      setOnline(ok);
+      try {
+        sessionStorage.setItem(STATUS_KEY, ok ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+    }, 60000);
+    return () => clearInterval(id);
+  }, [open]);
+
+  // Auto-scroll
   useEffect(() => {
     if (!scrollRef.current) return;
     scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -94,7 +163,7 @@ export function ChatWidget() {
   }, []);
 
   async function send(text: string) {
-    if (!text.trim() || loading) return;
+    if (!text.trim() || loading || online === false) return;
 
     const userMsg: ChatMessageType = {
       role: "user",
@@ -129,6 +198,7 @@ export function ChatWidget() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, history, systemPrompt: SYSTEM_PROMPT }),
+        signal: AbortSignal.timeout(30000),
       });
 
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -138,12 +208,24 @@ export function ChatWidget() {
         data.output || data.reply || data.text || data.message || "Sorry, I could not understand that.";
 
       addMessage({ role: "assistant", content: reply, timestamp: Date.now() });
+      setOnline(true);
+      try {
+        sessionStorage.setItem(STATUS_KEY, "1");
+      } catch {
+        /* ignore */
+      }
     } catch {
       addMessage({
         role: "assistant",
         content: "Sorry, something went wrong. Please try again later.",
         timestamp: Date.now(),
       });
+      setOnline(false);
+      try {
+        sessionStorage.setItem(STATUS_KEY, "0");
+      } catch {
+        /* ignore */
+      }
     }
     setLoading(false);
   }
@@ -158,6 +240,8 @@ export function ChatWidget() {
   }
 
   const userMsgCount = messages.filter((m) => m.role === "user").length;
+  const statusDot = online === false ? "bg-red-400" : online === true ? "bg-green-400" : "bg-yellow-400";
+  const statusLabel = online === false ? "Offline" : online === true ? "Online" : "Checking…";
 
   return (
     <div className="fixed bottom-5 right-5 z-50 font-sans">
@@ -172,8 +256,8 @@ export function ChatWidget() {
               <div>
                 <p className="text-sm font-semibold text-white">AgentVerse AI</p>
                 <p className="flex items-center gap-1.5 text-[11px] text-white/70">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-400" />
-                  Online
+                  <span className={`inline-block h-1.5 w-1.5 rounded-full ${statusDot}`} />
+                  {statusLabel}
                 </p>
               </div>
             </div>
@@ -196,6 +280,16 @@ export function ChatWidget() {
             </button>
           </div>
 
+          {/* Offline banner */}
+          {online === false && (
+            <div className="border-b border-red-200 bg-red-50 px-5 py-2.5 text-center text-xs text-red-700">
+              We are currently offline.
+              <a href="/contact" className="ml-1 font-semibold underline hover:text-red-900">
+                Contact us
+              </a>
+            </div>
+          )}
+
           {/* Messages */}
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3" style={{ maxHeight: 340 }}>
             {messages.map((m, i) => (
@@ -211,7 +305,15 @@ export function ChatWidget() {
           {showLead && userMsgCount >= 3 && <LeadCapture onDismiss={dismissLead} />}
 
           {/* Input */}
-          <ChatInput onSend={send} disabled={loading} />
+          <ChatInput
+            onSend={send}
+            disabled={loading || online === false}
+            placeholder={
+              online === false
+                ? "Chat is currently offline…"
+                : "Type your message…"
+            }
+          />
         </div>
       )}
 
@@ -248,10 +350,12 @@ export function ChatWidget() {
           </svg>
         )}
 
-        {/* Pulse ring on first load */}
-        {!open && !initialized.current && (
-          <span className="absolute inset-0 animate-ping rounded-full bg-deep opacity-30" />
-        )}
+        {/* Online/offline dot on button */}
+        <span
+          className={`absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${
+            online === false ? "bg-red-400" : online === true ? "bg-green-400" : "bg-yellow-400"
+          }`}
+        />
       </button>
     </div>
   );
