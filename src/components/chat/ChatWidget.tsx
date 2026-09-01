@@ -9,7 +9,17 @@ import { LeadCapture } from "./LeadCapture";
 const STORAGE_KEY = "av_chat_messages";
 const LEAD_KEY = "av_chat_lead_captured";
 const STATUS_KEY = "av_chat_status";
+const ACTIVE_URL_KEY = "av_chat_active_url";
 const WEBHOOK_URL = process.env.NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL || "";
+
+// Support a single URL or a comma-separated list of URLs (failover).
+function parseWebhookUrls(): string[] {
+  return WEBHOOK_URL.split(",")
+    .map((u) => u.trim())
+    .filter(Boolean);
+}
+
+const WEBHOOK_URLS = parseWebhookUrls();
 
 const SYSTEM_PROMPT =
   process.env.NEXT_PUBLIC_N8N_CHAT_SYSTEM_PROMPT ||
@@ -39,13 +49,6 @@ const WELCOME: ChatMessageType = {
   timestamp: Date.now(),
 };
 
-const OFFLINE_MSG: ChatMessageType = {
-  role: "assistant",
-  content:
-    "Our AI assistant is currently offline. Please leave us a message at https://agentverseai.in/contact and we'll get back to you shortly.",
-  timestamp: Date.now(),
-};
-
 function loadMessages(): ChatMessageType[] {
   if (typeof window === "undefined") return [];
   try {
@@ -67,10 +70,28 @@ function saveMessages(msgs: ChatMessageType[]) {
   }
 }
 
-async function checkN8nStatus(): Promise<boolean> {
-  if (!WEBHOOK_URL) return false;
+function loadActiveUrl(): string {
+  if (typeof window === "undefined") return WEBHOOK_URLS[0] || "";
   try {
-    const res = await fetch(WEBHOOK_URL, {
+    const cached = sessionStorage.getItem(ACTIVE_URL_KEY);
+    if (cached && WEBHOOK_URLS.includes(cached)) return cached;
+  } catch {
+    /* ignore */
+  }
+  return WEBHOOK_URLS[0] || "";
+}
+
+function saveActiveUrl(url: string) {
+  try {
+    sessionStorage.setItem(ACTIVE_URL_KEY, url);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function probeUrl(url: string): Promise<boolean> {
+  try {
+    const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -78,12 +99,52 @@ async function checkN8nStatus(): Promise<boolean> {
         history: [],
         systemPrompt: SYSTEM_PROMPT,
       }),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(8000),
     });
     return res.ok;
   } catch {
     return false;
   }
+}
+
+/**
+ * Probe every configured webhook URL and return the first one that
+ * responds. If none respond, return the previously active URL as a
+ * fallback (or "" when none configured). Returns [url, isOnline].
+ */
+async function pickOnlineUrl(): Promise<[string, boolean]> {
+  if (WEBHOOK_URLS.length === 0) return ["", false];
+
+  const cached = loadActiveUrl();
+  if (cached && (await probeUrl(cached))) {
+    return [cached, true];
+  }
+
+  for (const url of WEBHOOK_URLS) {
+    if (url === cached) continue;
+    if (await probeUrl(url)) {
+      saveActiveUrl(url);
+      return [url, true];
+    }
+  }
+
+  return [cached || WEBHOOK_URLS[0], false];
+}
+
+async function postToN8n(url: string, payload: Record<string, unknown>) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function checkN8nStatus(): Promise<boolean> {
+  const [, online] = await pickOnlineUrl();
+  return online;
 }
 
 export function ChatWidget() {
@@ -177,7 +238,7 @@ export function ChatWidget() {
       setShowLead(true);
     }
 
-    if (!WEBHOOK_URL) {
+    if (WEBHOOK_URLS.length === 0) {
       addMessage({
         role: "assistant",
         content:
@@ -193,19 +254,28 @@ export function ChatWidget() {
         role: m.role,
         content: m.content,
       }));
+      const body = { message: text, history, systemPrompt: SYSTEM_PROMPT };
 
-      const res = await fetch(WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, history, systemPrompt: SYSTEM_PROMPT }),
-        signal: AbortSignal.timeout(30000),
-      });
+      // Build a candidate list: cached/active URL first, then every
+      // configured URL (deduped), so we fail over across servers.
+      const cached = loadActiveUrl();
+      const candidates = Array.from(new Set([cached, ...WEBHOOK_URLS].filter(Boolean)));
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      let data: Record<string, unknown> | null = null;
+      for (const candidate of candidates) {
+        try {
+          data = await postToN8n(candidate, body);
+          saveActiveUrl(candidate);
+          break;
+        } catch {
+          // try next URL
+        }
+      }
+      if (!data) throw new Error("All webhook URLs failed");
 
-      const data = await res.json();
       const reply =
-        data.output || data.reply || data.text || data.message || "Sorry, I could not understand that.";
+        String(data.output || data.reply || data.text || data.message || "") ||
+        "Sorry, I could not understand that.";
 
       addMessage({ role: "assistant", content: reply, timestamp: Date.now() });
       setOnline(true);
