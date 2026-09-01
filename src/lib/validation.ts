@@ -167,7 +167,12 @@ export const settingsSchema = z.record(
 
 export const createUserSchema = z.object({
   email: z.string().trim().email().max(190),
-  password: z.string().min(8).max(200),
+  password: z
+    .string()
+    .min(8)
+    .max(200)
+    .optional()
+    .or(z.literal("")),
   name: z.string().trim().min(2).max(120),
   role: z.enum(["admin", "editor", "author", "viewer"]),
 });

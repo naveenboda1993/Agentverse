@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   const roleRow = await query<{ id: number }>("SELECT id FROM roles WHERE slug = ?", [data.role]);
   if (!roleRow.length) return NextResponse.json({ error: "Invalid role" }, { status: 400 });
 
-  const hash = await bcrypt.hash(data.password, 12);
+  const hash = await bcrypt.hash(data.password || "changeme123", 12);
   try {
     const id = await insert(
       "INSERT INTO users (role_id, name, email, password_hash) VALUES (?, ?, ?, ?)",
