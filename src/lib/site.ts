@@ -86,6 +86,7 @@ export const mainNav: NavItem[] = [
   },
   { label: "Resources", href: "/learn" },
   { label: "Blog", href: "/blog" },
+  { label: "Courses", href: "/courses" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

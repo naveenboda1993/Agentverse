@@ -1,11 +1,11 @@
 # Backup & restore
 
-Everything important is in MySQL; uploads live on disk in `public/uploads` (or `UPLOAD_DIR`).
+Everything important is in MySQL; uploads live on disk in `storage/uploads` (or `UPLOAD_DIR`; older installs may also have `public/uploads`).
 
 ## What to back up
 
 1. **Database** — all content, settings, users, leads, audit logs.
-2. **Uploads** — media + resumes (`public/uploads/**`).
+2. **Uploads** — media + resumes (`storage/uploads/**` or `UPLOAD_DIR`).
 3. **Config** — `.env.local` (secrets) and any hand-edited content files.
 
 ## Backup
@@ -27,7 +27,7 @@ mysqldump -h 127.0.0.1 -P 3306 -u agentverse -p agentverse \
 ### Uploads
 
 ```bash
-tar czf uploads-$(date +%F).tar.gz -C /srv/agentverse public/uploads
+tar czf uploads-$(date +%F).tar.gz -C /srv/agentverse storage/uploads
 ```
 
 Keep the last 14 daily + 6 monthly snapshots, and store one copy off-box (S3, Google Drive, host backup).
@@ -52,7 +52,7 @@ mysql -h 127.0.0.1 -P 3306 -u agentverse -p agentverse < agentverse-2026-08-14.s
 
 ```bash
 tar xzf uploads-2026-08-14.tar.gz -C /srv/agentverse
-chown -R www-data:www-data public/uploads
+chown -R www-data:www-data storage/uploads
 ```
 
 ## Verification

@@ -2,6 +2,8 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import mysql from "mysql2/promise";
+import bcrypt from "bcryptjs";
+import { DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD } from "./default-admin";
 
 const SQL_DIR = path.join(process.cwd(), "database");
 const MIGRATIONS_TABLE = "schema_migrations";
@@ -16,8 +18,21 @@ export type SetupStatus = {
   database?: string;
   version?: string;
   systemSeeded: boolean;
+  /** Whether the ad-hoc "Run a query" tool is enabled on this server. */
+  queryEnabled: boolean;
   files: SetupFileState[];
 };
+
+/** "unknown" means the check itself failed (DB down, bad credentials, …). */
+export type SeedState = "seeded" | "unseeded" | "unknown";
+
+/**
+ * Raw SQL from the browser is powerful and dangerous. It is always on in
+ * development, and in production only when ENABLE_SETUP_QUERY=true.
+ */
+export function isSetupQueryEnabled(): boolean {
+  return process.env.NODE_ENV !== "production" || process.env.ENABLE_SETUP_QUERY === "true";
+}
 
 function dbConfig() {
   return {
@@ -86,7 +101,8 @@ async function schemaAlreadyApplied(conn: mysql.Connection): Promise<boolean> {
 async function seedAlreadyApplied(conn: mysql.Connection): Promise<boolean> {
   try {
     const [rows] = await conn.query<mysql.RowDataPacket[]>(
-      `SELECT COUNT(*) AS c FROM users WHERE email = 'admin@agentverseai.in'`
+      `SELECT COUNT(*) AS c FROM users WHERE email = ?`,
+      [DEFAULT_ADMIN_EMAIL]
     );
     return rows.length > 0 && Number(rows[0].c) > 0;
   } catch {
@@ -99,19 +115,29 @@ function isAlreadyAppliedError(err: unknown): boolean {
   return [1050, 1060, 1061, 1062, 1091].includes(e.errno ?? -1);
 }
 
-export async function isSystemSeeded(): Promise<boolean> {
+/**
+ * Determines whether the system has been seeded (at least one user exists).
+ * Fails *closed*: any error other than "table does not exist" yields
+ * "unknown", which callers must treat like "seeded" (i.e. locked down).
+ */
+export async function getSeedState(): Promise<SeedState> {
   let conn: mysql.Connection | null = null;
   try {
     conn = await mysql.createConnection(dbConfig());
-    const [rows] = await conn.query<mysql.RowDataPacket[]>(
-      `SELECT COUNT(*) AS c FROM users`
-    );
-    return rows.length > 0 && Number(rows[0].c) > 0;
-  } catch {
-    return false;
+    const [rows] = await conn.query<mysql.RowDataPacket[]>(`SELECT COUNT(*) AS c FROM users`);
+    return rows.length > 0 && Number(rows[0].c) > 0 ? "seeded" : "unseeded";
+  } catch (err) {
+    // 1146 = ER_NO_SUCH_TABLE → schema not deployed yet, genuinely unseeded.
+    if ((err as { errno?: number }).errno === 1146) return "unseeded";
+    return "unknown";
   } finally {
     await conn?.end().catch(() => {});
   }
+}
+
+/** @deprecated use getSeedState(); kept for callers that only need a boolean. */
+export async function isSystemSeeded(): Promise<boolean> {
+  return (await getSeedState()) !== "unseeded";
 }
 
 export async function getSetupStatus(): Promise<SetupStatus> {
@@ -137,6 +163,7 @@ export async function getSetupStatus(): Promise<SetupStatus> {
         database: dbConfig().database,
         version: String(v[0]?.version ?? ""),
         systemSeeded,
+        queryEnabled: isSetupQueryEnabled(),
         files: files.map((name) => ({ name, applied: applied.has(name) })),
       };
     } finally {
@@ -147,6 +174,7 @@ export async function getSetupStatus(): Promise<SetupStatus> {
       connected: false,
       error: err instanceof Error ? err.message : String(err),
       systemSeeded: false,
+      queryEnabled: isSetupQueryEnabled(),
       files: files.map((name) => ({ name, applied: false })),
     };
   }
@@ -180,6 +208,9 @@ async function runFile(
   try {
     await conn.query(sql);
     await recordApplied(conn, fileName, sum);
+    if (fileName === "seed.sql") {
+      return `${fileName} — applied. ${await applyInitialAdminPassword(conn)}`;
+    }
     return `${fileName} — applied`;
   } catch (err) {
     if (isAlreadyAppliedError(err)) {
@@ -188,6 +219,42 @@ async function runFile(
     }
     throw err;
   }
+}
+
+/**
+ * seed.sql ships a well-known default admin password. Right after seeding,
+ * replace it with ADMIN_INITIAL_PASSWORD (if set) or — in production — a
+ * random password that is shown once in the setup output.
+ */
+async function applyInitialAdminPassword(conn: mysql.Connection): Promise<string> {
+  const [rows] = await conn.query<mysql.RowDataPacket[]>(
+    `SELECT id, password_hash FROM users WHERE email = ?`,
+    [DEFAULT_ADMIN_EMAIL]
+  );
+  const admin = rows[0];
+  if (!admin || !(await bcrypt.compare(DEFAULT_ADMIN_PASSWORD, String(admin.password_hash)))) {
+    return "Admin password unchanged (not the default).";
+  }
+
+  const fromEnv = process.env.ADMIN_INITIAL_PASSWORD?.trim();
+  let password: string;
+  let message: string;
+  if (fromEnv) {
+    if (fromEnv.length < 12) {
+      throw new Error("ADMIN_INITIAL_PASSWORD must be at least 12 characters.");
+    }
+    password = fromEnv;
+    message = `Admin password for ${DEFAULT_ADMIN_EMAIL} set from ADMIN_INITIAL_PASSWORD.`;
+  } else if (process.env.NODE_ENV === "production") {
+    password = crypto.randomBytes(12).toString("base64url");
+    message = `Generated admin password for ${DEFAULT_ADMIN_EMAIL}: ${password} — copy it now, it will not be shown again.`;
+  } else {
+    return `Development: ${DEFAULT_ADMIN_EMAIL} still uses the default password; you will be asked to change it after logging in.`;
+  }
+
+  const hash = await bcrypt.hash(password, 12);
+  await conn.query(`UPDATE users SET password_hash = ? WHERE id = ?`, [hash, admin.id]);
+  return message;
 }
 
 export async function runMigrate(): Promise<string[]> {
@@ -239,6 +306,9 @@ export type QueryResult =
   | { type: "result"; affectedRows: number; insertId: number };
 
 export async function runQuery(sql: string): Promise<QueryResult> {
+  if (!isSetupQueryEnabled()) {
+    throw new Error("Ad-hoc queries are disabled in production. Set ENABLE_SETUP_QUERY=true to allow them.");
+  }
   const conn = await mysql.createConnection(dbConfig());
   try {
     const [rows, fields] = (await conn.query(sql)) as [

@@ -32,7 +32,9 @@ INSERT INTO permissions (role_id, resource, action) VALUES
   (4, 'posts', 'read'), (4, 'leads', 'read');
 
 -- ---------------------------------------------------------------------
--- Admin user  (password_hash below is bcrypt of: Agentverse@2026)
+-- Admin user  (password_hash below is bcrypt of the public default: Agentverse@2026)
+-- /setup replaces it right after seeding (ADMIN_INITIAL_PASSWORD or a generated one),
+-- and any login that still uses it is forced to change it before using the CMS.
 -- ---------------------------------------------------------------------
 INSERT INTO users (id, role_id, name, email, password_hash, is_active) VALUES
   (1, 1, 'AgentVerse Admin', 'admin@agentverseai.in', '$2b$12$ASSz9LJjoSFscVV9773SmeBwN84nguhTo9OMh2R.ec7JhkeZF3EoS', 1);

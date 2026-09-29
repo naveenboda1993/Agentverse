@@ -97,7 +97,7 @@ Add TLS with `sudo certbot --nginx`. Optional: run `pm2 start npm --name agentve
 
 1. Push to GitHub and import into Vercel.
 2. Set the same env vars (see [ENV.md](ENV.md)); `DB_HOST` must allow remote connections (use a managed DB like PlanetScale / Railway / Aiven, or a VPS-hosted MariaDB bound to 0.0.0.0 with a firewall).
-3. Uploads use local disk, which is not persistent on Vercel — for image uploads set `UPLOAD_DIR` to a writable mount (e.g. Vercel Blob or a mounted disk) or keep `public/uploads` behavior by disabling serverless image optimization.
+3. Uploads use local disk, which is not persistent on Vercel — for image uploads set `UPLOAD_DIR` to a writable mount (e.g. Vercel Blob or a mounted disk) — files written at runtime are served by the `/uploads/media/[file]` route, not from `public/`.
 
 > Recommendation: shared hosting or a $4–8 VPS keeps MySQL + file uploads on the same box and matches the spec's "no Docker, easy to deploy" requirement.
 
@@ -112,9 +112,12 @@ curl -s https://agentverseai.in/robots.txt | grep admin        # /admin disallow
 ## Production checklist
 
 - [ ] `AUTH_SECRET` is a long random value (`openssl rand -base64 32`)
-- [ ] Admin password changed from the seeded default
+- [ ] Admin password changed from the seeded default (the CMS forces this if the default is still used)
+- [ ] `SETUP_SECRET` set before first-run `/setup`; `ENABLE_SETUP_QUERY` left `false`
+- [ ] Chatbot: `N8N_CHAT_WEBHOOK_URL` (server-side) set, old `NEXT_PUBLIC_N8N_*` vars removed, `Ai-chat.json` workflow imported and active
+- [ ] Old `public/uploads/*` (if any) moved to `UPLOAD_DIR` — especially `resumes/`
 - [ ] `NEXT_PUBLIC_SITE_URL` set to the real domain (used by sitemap + canonical URLs)
 - [ ] `DB_CONNECTION_LIMIT` ≤ 10 on shared hosting
-- [ ] `UPLOAD_DIR` exists and is writable
+- [ ] `UPLOAD_DIR` (default `storage/uploads`) is writable and survives redeploys
 - [ ] Backups scheduled (see [BACKUP.md](BACKUP.md))
 - [ ] `npm run build` and `npm run lint` pass in CI

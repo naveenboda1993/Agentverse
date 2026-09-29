@@ -103,12 +103,21 @@ Overview cards: total/published posts, new & total leads, applications, subscrib
 
 - **Run all pending** — applies every `.sql` file in `database/` that hasn't run yet (`schema.sql` + `seed.sql` on a fresh DB; future files are picked up automatically).
 - **Run schema / Run seed** — force re-run of either file (idempotent; safe to repeat).
-- **Run a query** — execute ad-hoc SQL (e.g. `SELECT * FROM users;`) and see the results.
+- **Run a query** — execute ad-hoc SQL (e.g. `SELECT * FROM users;`). Shown in development; in production only when `ENABLE_SETUP_QUERY=true`.
 
-Access rules: before the DB is seeded the page is open (it is the only way in before an admin exists — optionally guarded by a `SETUP_SECRET`); once seeded it requires an **admin** login. Applied files are tracked in the `schema_migrations` table, so re-running never duplicates work.
+Access rules: before the DB is seeded, enter the `SETUP_SECRET` in the page (required in production); once seeded it requires an **admin** login. After seeding, the setup output shows the admin password (from `ADMIN_INITIAL_PASSWORD`, or a generated one — copy it, it is shown once).
+
+If anyone signs in with the public default password `Agentverse@2026`, they are sent to a **Change password** screen and cannot use the CMS until they set a new one. Applied files are tracked in the `schema_migrations` table, so re-running never duplicates work.
 
 ## Tips
 
 - Log out when finished (button in the top bar). Sessions last 24 hours by default.
 - Deleting is permanent — there is no trash bin. Back up regularly (see [BACKUP.md](BACKUP.md)).
 - After publishing content, check the live page — no rebuild or cache clear is needed.
+
+## Academy (courses)
+
+See [LMS.md](LMS.md). In short: **Academy (LMS) → Courses → New course**, save the details,
+then on the **Curriculum** tab add modules and lessons (video link, reading, quiz or
+assignment). Publish the course when ready. Review learner assignments under
+**Submissions**, and manage learner accounts under **Students**.

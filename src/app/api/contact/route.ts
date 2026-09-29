@@ -2,16 +2,14 @@ import { NextResponse } from "next/server";
 import { contactSchema } from "@/lib/validation";
 import { insert } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/client-ip";
 import { requireSameOrigin } from "@/lib/admin";
 
 export async function POST(request: Request) {
   const csrf = requireSameOrigin(request);
   if (csrf) return csrf;
 
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
+  const ip = getClientIp(request);
 
   if (!rateLimit(`contact:${ip}`, 10, 60000)) {
     return NextResponse.json(

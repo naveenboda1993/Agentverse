@@ -2,6 +2,10 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site";
 import { query } from "@/lib/db";
 
+// Read MySQL per request: otherwise the sitemap is frozen at build time and the
+// build fails when the database is not reachable from the build machine.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
 
@@ -13,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/industries`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/blog`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/learn`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/courses`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/case-studies`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/careers`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/faq`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
@@ -73,8 +78,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  // Courses table only exists once the LMS migration has run.
+  const courses = await query<{ slug: string; updated_at: Date | null }>(
+    "SELECT slug, updated_at FROM courses WHERE status = 'published'"
+  ).catch(() => []);
+  const coursePages: MetadataRoute.Sitemap = courses.map((c) => ({
+    url: `${base}/courses/${c.slug}`,
+    lastModified: c.updated_at ? new Date(c.updated_at) : new Date(),
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+
   return [
     ...staticPages,
+    ...coursePages,
     ...servicePages,
     ...industryPages,
     ...postPages,

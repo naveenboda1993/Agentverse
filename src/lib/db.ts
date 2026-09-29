@@ -1,5 +1,6 @@
 import mysql from "mysql2/promise";
 import type { ExecuteValues } from "mysql2";
+import { noteWrite } from "./content-cache";
 
 let pool: mysql.Pool | null = null;
 
@@ -40,11 +41,13 @@ export async function queryOne<T = Record<string, unknown>>(
 
 export async function insert(sql: string, params: SqlParams = []): Promise<number> {
   const [result] = await getPool().execute(sql, params);
+  noteWrite(sql);
   return (result as mysql.ResultSetHeader).insertId;
 }
 
 export async function execute(sql: string, params: SqlParams = []): Promise<mysql.ResultSetHeader> {
   const [result] = await getPool().execute(sql, params);
+  noteWrite(sql);
   return result as mysql.ResultSetHeader;
 }
 

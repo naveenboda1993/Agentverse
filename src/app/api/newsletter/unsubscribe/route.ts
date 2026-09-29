@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { execute, queryOne } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/client-ip";
 import { requireSameOrigin } from "@/lib/admin";
 
 export async function POST(request: Request) {
   const csrf = requireSameOrigin(request);
   if (csrf) return csrf;
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getClientIp(request);
   if (!rateLimit(`unsub:${ip}`, 5, 60000)) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }

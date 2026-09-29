@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, CMS_ROLES } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/LoginForm";
 
@@ -10,7 +10,9 @@ export const metadata: Metadata = {
 
 export default async function AdminLoginPage() {
   const user = await getSessionUser();
-  if (user) redirect("/admin");
+  // Only CMS roles are bounced into /admin; a "viewer" would otherwise loop
+  // between /admin and /admin/login.
+  if (user && (CMS_ROLES as readonly string[]).includes(user.role)) redirect("/admin");
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-mist px-5 py-16">

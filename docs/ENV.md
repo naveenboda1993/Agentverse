@@ -20,15 +20,21 @@ Copy `.env.example` → `.env.local` and fill in real values. Never commit `.env
 |---|---|---|
 | `DB_CONNECTION_LIMIT` | `10` | Connection-pool size. Keep ≤ 10 on shared hosting. |
 | `ADMIN_EMAIL` | `admin@agentverseai.in` | Documented default admin email created by `database/seed.sql`. |
-| `ADMIN_PASSWORD` | — | Documented default admin password (`Agentverse@2026`). **Note:** the seed stores a pre-hashed password; change the hash in `seed.sql` (or via the `/setup` query box) if you want a different default. |
+| `ADMIN_INITIAL_PASSWORD` | *(empty)* | Password set for the seeded admin right after `seed.sql` runs (min 12 chars). If empty **in production**, a random password is generated and shown once in the `/setup` output. In development the public default `Agentverse@2026` is kept, but any login with it is forced to change it before using the CMS. |
 | `AUTH_SESSION_HOURS` | `24` | Admin session lifetime in hours. |
-| `SETUP_SECRET` | *(empty)* | Optional shared secret protecting the `/setup` route **before** the DB is seeded. When set, first-run setup calls must send `x-setup-secret`. After seeding, `/setup` requires an admin login regardless. |
-| `UPLOAD_DIR` | `./public/uploads` | Writable folder for media + resumes. Set an absolute path in production. |
+| `STUDENT_SESSION_DAYS` | `30` | Learner (LMS) session lifetime in days. |
+| `SETUP_SECRET` | *(empty)* | Shared secret for `/setup` **before** the DB is seeded (sent as `x-setup-secret`). **Required in production** — without it bootstrap is locked. Also accepted when the seed check fails (DB unreachable) so you can diagnose; never grants access once seeded — then only an admin login works. |
+| `ENABLE_SETUP_QUERY` | `false` | Enables the raw "Run a query" SQL box on `/setup` in production (admins only). Always on in development. |
+| `UPLOAD_DIR` | `./storage/uploads` | Writable folder for media + resumes (outside `public/`, served by route handlers). Use an absolute path that survives redeploys. Files in the old `public/uploads` are still found. |
+| `CONTENT_CACHE_SECONDS` | `60` | How long public-page DB queries are cached in memory. Any CMS write clears the cache immediately. `0` disables. |
+| `TRUSTED_PROXY_HOPS` | `1` | Number of reverse proxies in front of the app; used to read the real client IP from `X-Forwarded-For` for rate limiting (`X-Real-IP` is preferred when present). |
+| `TRUST_CLOUDFLARE` | `false` | Trust `CF-Connecting-IP` (only if all traffic comes through Cloudflare). |
 | `NEXT_PUBLIC_GA_ID` | *(empty)* | Google Analytics 4 Measurement ID → injects gtag. |
 | `NEXT_PUBLIC_CLARITY_ID` | *(empty)* | Microsoft Clarity ID → injects Clarity script. |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | *(empty)* | Plausible analytics domain → injects Plausible script. |
-| `NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL` | *(empty)* | n8n Chat Trigger webhook URL(s). When set, enables the AI chatbot widget on all public pages. Supports a **single URL or a comma-separated list** (e.g. `https://a.com/webhook/x,https://b.com/webhook/x`) for failover — the widget health-checks each and uses whichever server is online, failing over automatically. Expects n8n to return `{ output: "..." }` or `{ reply: "..." }` from the webhook response. |
-| `NEXT_PUBLIC_N8N_CHAT_SYSTEM_PROMPT` | *(built-in)* | Custom system prompt sent with every chatbot request. When empty, uses the built-in AgentVerse assistant prompt. The prompt is sent as `systemPrompt` in the webhook payload — your n8n AI Agent node should read it from `{{ $json.systemPrompt }}`. |
+| `N8N_CHAT_WEBHOOK_URL` | *(empty)* | **Server-side only.** n8n webhook URL(s) for the chatbot; the browser only talks to `/api/chat`. Single URL or comma-separated list for failover. n8n must answer `{ "output": "..." }`. (The old `NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL` is still read server-side for compatibility — rename it so the URL is no longer shipped to browsers.) |
+| `N8N_CHAT_SYSTEM_PROMPT` | *(built-in)* | System prompt added by the server to every request (`systemPrompt` in the payload). Visitors cannot see or change it. |
+| `N8N_CHAT_SECRET` | *(empty)* | Optional; sent as `x-agentverse-secret` header so the n8n webhook can reject other callers (enable Header Auth on the Webhook node). |
 | `SMTP_HOST` | *(empty)* | SMTP server for email notifications. When empty, submissions are only stored in MySQL. |
 | `SMTP_PORT` | `587` | SMTP port. |
 | `SMTP_USER` | *(empty)* | SMTP username. |

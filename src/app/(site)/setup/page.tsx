@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getSetupStatus } from "@/lib/setup";
+import { getSeedState, getSetupStatus, type SetupStatus } from "@/lib/setup";
 import { getSessionUser } from "@/lib/auth";
 import { SetupPanel } from "@/components/setup/SetupPanel";
 
@@ -11,14 +11,29 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/** Hide connection details from visitors who have not proven access yet. */
+function redact(status: SetupStatus): SetupStatus {
+  return {
+    connected: status.connected,
+    error: status.connected ? undefined : "details hidden — enter the setup secret and press Refresh",
+    systemSeeded: status.systemSeeded,
+    queryEnabled: status.queryEnabled,
+    files: status.files,
+  };
+}
+
 export default async function SetupPage() {
-  const status = await getSetupStatus();
   const user = await getSessionUser();
   const isAdmin = !!user && user.role === "admin";
 
-  if (status.connected && status.systemSeeded && !isAdmin) {
-    redirect("/admin/login");
+  if (!isAdmin) {
+    const state = await getSeedState();
+    if (state === "seeded") redirect("/admin/login");
   }
 
-  return <SetupPanel status={status} isAdmin={isAdmin} />;
+  const status = await getSetupStatus();
+  const openBootstrap = process.env.NODE_ENV !== "production" && !process.env.SETUP_SECRET;
+  const visible = isAdmin || openBootstrap ? status : redact(status);
+
+  return <SetupPanel status={visible} isAdmin={isAdmin} />;
 }

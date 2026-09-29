@@ -4,9 +4,11 @@ import { loginSchema } from "@/lib/validation";
 import { queryOne, execute } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/client-ip";
+import { DEFAULT_ADMIN_PASSWORD } from "@/lib/default-admin";
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getClientIp(request);
 
   if (!rateLimit(`login:${ip}`, 5, 60000)) {
     return NextResponse.json(
@@ -50,11 +52,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
   }
 
-  await createSession({ id: user.id, name: user.name, email: user.email, role: user.role });
+  // The seeded default password is public, so a session created with it is
+  // restricted to the change-password screen until a new password is set.
+  const mustChangePassword = parsed.data.password === DEFAULT_ADMIN_PASSWORD;
+
+  await createSession({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    mustChangePassword,
+  });
   await execute("UPDATE users SET last_login_at = NOW() WHERE id = ?", [user.id]);
 
   return NextResponse.json({
     success: true,
+    mustChangePassword,
     user: { id: user.id, name: user.name, email: user.email, role: user.role },
   });
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import Link from "next/link";
 import { ChatMessage, TypingIndicator, type ChatMessageType } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
 import { QuickReplies } from "./QuickReplies";
@@ -9,38 +10,11 @@ import { LeadCapture } from "./LeadCapture";
 const STORAGE_KEY = "av_chat_messages";
 const LEAD_KEY = "av_chat_lead_captured";
 const STATUS_KEY = "av_chat_status";
-const ACTIVE_URL_KEY = "av_chat_active_url";
-const WEBHOOK_URL = process.env.NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL || "";
+const SESSION_KEY = "av_chat_session";
 
-// Support a single URL or a comma-separated list of URLs (failover).
-function parseWebhookUrls(): string[] {
-  return WEBHOOK_URL.split(",")
-    .map((u) => u.trim())
-    .filter(Boolean);
-}
-
-const WEBHOOK_URLS = parseWebhookUrls();
-
-const SYSTEM_PROMPT =
-  process.env.NEXT_PUBLIC_N8N_CHAT_SYSTEM_PROMPT ||
-  `You are AgentVerse Technologies' AI assistant. You help website visitors learn about our company and services.
-
-About AgentVerse:
-- We build AI Agents, AI Assistants, Generative AI solutions, Business Automation, AI Integration, and custom Software Development
-- We serve industries: Healthcare, Finance, Retail, Education, Manufacturing, Startups
-- Website: https://agentverseai.in
-- Contact: https://agentverseai.in/contact
-
-Your role:
-- Answer questions about AgentVerse's services, industries, and capabilities
-- Help visitors understand how AI can solve their business problems
-- Recommend relevant services based on their needs
-- Be concise, professional, and friendly
-- If someone wants to discuss a project or schedule a call, direct them to https://agentverseai.in/contact
-- Never generate generic example prompts like "Why is the sky blue?" — you are a business assistant, not a general-purpose AI
-- If you don't know something specific about AgentVerse, say so honestly and suggest they contact us
-
-Keep responses under 150 words unless the user asks for detail.`;
+// The widget only talks to our own server. /api/chat holds the n8n webhook
+// URL(s) and the system prompt, so visitors cannot see or change them.
+const CHAT_ENDPOINT = "/api/chat";
 
 const WELCOME: ChatMessageType = {
   role: "assistant",
@@ -50,16 +24,16 @@ const WELCOME: ChatMessageType = {
 };
 
 function loadMessages(): ChatMessageType[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined") return [WELCOME];
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as ChatMessageType[];
-    if (!Array.isArray(parsed) || parsed.length === 0) return [];
-    return parsed;
+    const parsed = raw ? (JSON.parse(raw) as ChatMessageType[]) : [];
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
   } catch {
-    return [];
+    /* ignore */
   }
+  saveMessages([WELCOME]);
+  return [WELCOME];
 }
 
 function saveMessages(msgs: ChatMessageType[]) {
@@ -70,126 +44,69 @@ function saveMessages(msgs: ChatMessageType[]) {
   }
 }
 
-function loadActiveUrl(): string {
-  if (typeof window === "undefined") return WEBHOOK_URLS[0] || "";
+function readFlag(storage: "local" | "session", key: string): string | null {
   try {
-    const cached = sessionStorage.getItem(ACTIVE_URL_KEY);
-    if (cached && WEBHOOK_URLS.includes(cached)) return cached;
+    return (storage === "local" ? localStorage : sessionStorage).getItem(key);
   } catch {
-    /* ignore */
+    return null;
   }
-  return WEBHOOK_URLS[0] || "";
 }
 
-function saveActiveUrl(url: string) {
+function writeStatus(ok: boolean) {
   try {
-    sessionStorage.setItem(ACTIVE_URL_KEY, url);
+    sessionStorage.setItem(STATUS_KEY, ok ? "1" : "0");
   } catch {
     /* ignore */
   }
 }
 
-async function probeUrl(url: string): Promise<boolean> {
+/** Stable anonymous id so the n8n memory node can keep per-visitor context. */
+function sessionId(): string {
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: "__health_check__",
-        history: [],
-        systemPrompt: SYSTEM_PROMPT,
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    return res.ok;
+    let id = localStorage.getItem(SESSION_KEY);
+    if (!id) {
+      id = crypto.randomUUID().replace(/-/g, "");
+      localStorage.setItem(SESSION_KEY, id);
+    }
+    return id;
+  } catch {
+    return "";
+  }
+}
+
+async function checkStatus(): Promise<boolean> {
+  try {
+    const res = await fetch(CHAT_ENDPOINT, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { online?: boolean };
+    return !!data.online;
   } catch {
     return false;
   }
 }
 
-/**
- * Probe every configured webhook URL and return the first one that
- * responds. If none respond, return the previously active URL as a
- * fallback (or "" when none configured). Returns [url, isOnline].
- */
-async function pickOnlineUrl(): Promise<[string, boolean]> {
-  if (WEBHOOK_URLS.length === 0) return ["", false];
-
-  const cached = loadActiveUrl();
-  if (cached && (await probeUrl(cached))) {
-    return [cached, true];
-  }
-
-  for (const url of WEBHOOK_URLS) {
-    if (url === cached) continue;
-    if (await probeUrl(url)) {
-      saveActiveUrl(url);
-      return [url, true];
-    }
-  }
-
-  return [cached || WEBHOOK_URLS[0], false];
-}
-
-async function postToN8n(url: string, payload: Record<string, unknown>) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
-async function checkN8nStatus(): Promise<boolean> {
-  const [, online] = await pickOnlineUrl();
-  return online;
-}
-
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessageType[]>([]);
+  // The widget is client-only (ssr: false), so storage can be read in the
+  // initializers instead of a mount effect.
+  const [messages, setMessages] = useState<ChatMessageType[]>(loadMessages);
   const [loading, setLoading] = useState(false);
-  const [showLead, setShowLead] = useState(false);
-  const [online, setOnline] = useState<boolean | null>(null);
+  const [showLead, setShowLead] = useState(() => !!readFlag("local", LEAD_KEY));
+  const [online, setOnline] = useState<boolean | null>(() => {
+    const cached = readFlag("session", STATUS_KEY);
+    return cached === null ? null : cached === "1";
+  });
   const scrollRef = useRef<HTMLDivElement>(null);
-  const initialized = useRef(false);
   const checking = useRef(false);
-
-  // Load messages on mount
-  useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    const stored = loadMessages();
-    if (stored.length > 0) {
-      setMessages(stored);
-    } else {
-      setMessages([WELCOME]);
-      saveMessages([WELCOME]);
-    }
-    if (localStorage.getItem(LEAD_KEY)) setShowLead(true);
-    // Restore last known status from cache
-    try {
-      const cached = sessionStorage.getItem(STATUS_KEY);
-      if (cached !== null) setOnline(cached === "1");
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
   // Health check on open
   useEffect(() => {
     if (!open || checking.current) return;
     checking.current = true;
     (async () => {
-      const ok = await checkN8nStatus();
+      const ok = await checkStatus();
       setOnline(ok);
-      try {
-        sessionStorage.setItem(STATUS_KEY, ok ? "1" : "0");
-      } catch {
-        /* ignore */
-      }
+      writeStatus(ok);
       checking.current = false;
     })();
   }, [open]);
@@ -198,13 +115,9 @@ export function ChatWidget() {
   useEffect(() => {
     if (!open) return;
     const id = setInterval(async () => {
-      const ok = await checkN8nStatus();
+      const ok = await checkStatus();
       setOnline(ok);
-      try {
-        sessionStorage.setItem(STATUS_KEY, ok ? "1" : "0");
-      } catch {
-        /* ignore */
-      }
+      writeStatus(ok);
     }, 60000);
     return () => clearInterval(id);
   }, [open]);
@@ -238,51 +151,30 @@ export function ChatWidget() {
       setShowLead(true);
     }
 
-    if (WEBHOOK_URLS.length === 0) {
-      addMessage({
-        role: "assistant",
-        content:
-          "The chatbot is not configured yet. Please set the NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL environment variable.",
-        timestamp: Date.now(),
-      });
-      return;
-    }
-
     setLoading(true);
     try {
-      const history = [...messages, userMsg].map((m) => ({
-        role: m.role,
-        content: m.content,
-      }));
-      const body = { message: text, history, systemPrompt: SYSTEM_PROMPT };
+      const history = messages
+        .filter((m) => m.content !== WELCOME.content)
+        .slice(-20)
+        .map((m) => ({ role: m.role, content: m.content }));
 
-      // Build a candidate list: cached/active URL first, then every
-      // configured URL (deduped), so we fail over across servers.
-      const cached = loadActiveUrl();
-      const candidates = Array.from(new Set([cached, ...WEBHOOK_URLS].filter(Boolean)));
+      const res = await fetch(CHAT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, history, sessionId: sessionId() || undefined }),
+        signal: AbortSignal.timeout(45000),
+      });
+      const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
 
-      let data: Record<string, unknown> | null = null;
-      for (const candidate of candidates) {
-        try {
-          data = await postToN8n(candidate, body);
-          saveActiveUrl(candidate);
-          break;
-        } catch {
-          // try next URL
-        }
-      }
-      if (!data) throw new Error("All webhook URLs failed");
-
-      const reply =
-        String(data.output || data.reply || data.text || data.message || "") ||
-        "Sorry, I could not understand that.";
-
-      addMessage({ role: "assistant", content: reply, timestamp: Date.now() });
-      setOnline(true);
-      try {
-        sessionStorage.setItem(STATUS_KEY, "1");
-      } catch {
-        /* ignore */
+      if (res.status === 429) {
+        // Rate limited: tell the visitor, but the bot is still online.
+        addMessage({ role: "assistant", content: data.error || "Please slow down a little.", timestamp: Date.now() });
+      } else if (!res.ok || !data.reply) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      } else {
+        addMessage({ role: "assistant", content: data.reply, timestamp: Date.now() });
+        setOnline(true);
+        writeStatus(true);
       }
     } catch {
       addMessage({
@@ -291,11 +183,7 @@ export function ChatWidget() {
         timestamp: Date.now(),
       });
       setOnline(false);
-      try {
-        sessionStorage.setItem(STATUS_KEY, "0");
-      } catch {
-        /* ignore */
-      }
+      writeStatus(false);
     }
     setLoading(false);
   }
@@ -354,9 +242,9 @@ export function ChatWidget() {
           {online === false && (
             <div className="border-b border-red-200 bg-red-50 px-5 py-2.5 text-center text-xs text-red-700">
               We are currently offline.
-              <a href="/contact" className="ml-1 font-semibold underline hover:text-red-900">
+              <Link href="/contact" className="ml-1 font-semibold underline hover:text-red-900">
                 Contact us
-              </a>
+              </Link>
             </div>
           )}
 

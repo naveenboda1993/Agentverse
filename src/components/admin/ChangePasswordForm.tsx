@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
-export function ChangePasswordForm() {
+export function ChangePasswordForm({ redirectTo }: { redirectTo?: string } = {}) {
+  const router = useRouter();
   const [current, setCurrent] = useState("");
   const [newPw, setNewPw] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -29,6 +31,11 @@ export function ChangePasswordForm() {
       if (!res.ok) {
         setError(data.error || "Could not change password");
         setLoading(false);
+        return;
+      }
+      if (redirectTo) {
+        router.push(redirectTo);
+        router.refresh();
         return;
       }
       setSuccess("Password changed successfully");

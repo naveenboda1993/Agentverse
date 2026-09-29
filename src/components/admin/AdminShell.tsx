@@ -26,6 +26,14 @@ const NAV = [
     ],
   },
   {
+    section: "Academy (LMS)",
+    items: [
+      { href: "/admin/courses", label: "Courses", icon: "▶" },
+      { href: "/admin/lms/submissions", label: "Submissions", icon: "✓" },
+      { href: "/admin/lms/students", label: "Students", icon: "☻" },
+    ],
+  },
+  {
     section: "Leads & Users",
     items: [
       { href: "/admin/leads", label: "Contact Leads", icon: "✉" },

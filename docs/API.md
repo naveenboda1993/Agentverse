@@ -26,6 +26,12 @@ Responses:
 - `400` — validation failed
 - `429` — rate limited
 
+### `GET /api/chat` / `POST /api/chat`
+Server-side proxy to the n8n chatbot. `GET` → `{ configured, online }` (health cached 60 s). `POST { message, history?, sessionId? }` → `{ reply }`. The server adds the system prompt and forwards to `N8N_CHAT_WEBHOOK_URL` with failover. Rate-limited to 20 messages/min and 200/day per IP; `502` when n8n is unreachable.
+
+### `GET /uploads/media/<file>`
+Serves CMS media uploaded at runtime from `UPLOAD_DIR` (falls back to legacy `public/uploads`). `/uploads/resumes/*` always returns 404.
+
 ### `POST /api/newsletter`
 Subscribes an email (`application/x-www-form-urlencoded` `email=`). `200 { success: true }` on subscribe; duplicate emails are handled idempotently.
 
@@ -33,7 +39,7 @@ Subscribes an email (`application/x-www-form-urlencoded` `email=`). `200 { succe
 Submits a job application as `multipart/form-data`:
 - `job_id` (number, required)
 - `name`, `email` (required), `phone`, `portfolio_url`, `cover_letter`
-- `resume` (file, required) — PDF or image, max 5 MB; saved to `public/uploads/resumes/<uuid>.<ext>`
+- `resume` (file, required) — PDF or DOCX, max 5 MB; saved privately to `<UPLOAD_DIR>/resumes/<uuid>.<ext>` and downloadable only via `GET /api/admin/applications/<id>/resume` (admin/editor)
 
 Responses: `200 { success: true, id }`, `400` validation, `404` unknown job, `413` file too large.
 
@@ -129,12 +135,15 @@ Services, industries, case studies, learn articles, and pages also accept `seo_t
 | `schema` | (Re)run `database/schema.sql` |
 | `seed` | (Re)run `database/seed.sql` |
 | `file:<name>` | Run one file, e.g. `file:2026-08-15-add-column.sql` |
-| `query:<sql>` | Run ad-hoc SQL; returns rows (SELECT) or `{ affectedRows, insertId }` |
+| `query:<sql>` | Run ad-hoc SQL; returns rows (SELECT) or `{ affectedRows, insertId }`. Disabled in production unless `ENABLE_SETUP_QUERY=true` |
 
 **Access control**
 
-- **Before seeding** (`systemSeeded: false`): open — this is the only way in before the admin user exists. If `SETUP_SECRET` is configured, requests must send it as the `x-setup-secret` header (else `403`).
-- **After seeding**: `admin` role only (`401`/`403` otherwise).
+- **Admin session**: always allowed.
+- **Before seeding** (the `users` table is empty or missing): the `x-setup-secret` header must match `SETUP_SECRET`. In production `SETUP_SECRET` is mandatory (bootstrap is locked without it); in development with no secret configured the endpoint is open.
+- **Seed check fails** (DB unreachable, wrong credentials…): fails closed — only the setup secret or an admin session is accepted.
+- **After seeding**: `admin` role only (`401`/`403` otherwise); the setup secret no longer grants access.
+- When `seed.sql` is applied, the default admin password is replaced (`ADMIN_INITIAL_PASSWORD`, or a random one shown once in production).
 - Applied files are tracked in the `schema_migrations` table; `CREATE DATABASE` / `USE <db>` lines inside SQL files are stripped (they are denied on shared hosting).
 
 ## Error shape

@@ -37,6 +37,7 @@ envlocal.env
 
 # runtime uploads (media + resumes)
 /public/uploads/
+/storage/
 
 # vercel
 .vercel

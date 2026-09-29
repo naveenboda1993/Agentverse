@@ -2,9 +2,14 @@ import { NextResponse } from "next/server";
 import { newsletterSchema } from "@/lib/validation";
 import { insert, queryOne } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
+import { requireSameOrigin } from "@/lib/admin";
+import { getClientIp } from "@/lib/client-ip";
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const csrf = requireSameOrigin(request);
+  if (csrf) return csrf;
+
+  const ip = getClientIp(request);
 
   if (!rateLimit(`newsletter:${ip}`, 10, 60000)) {
     return NextResponse.json(

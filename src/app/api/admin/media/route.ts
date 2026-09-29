@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { mkdir, writeFile, unlink } from "fs/promises";
-import path from "path";
 import { query, insert, execute } from "@/lib/db";
 import { requireApiAdmin, logAudit, ROLES } from "@/lib/admin";
 import { detectFileType } from "@/lib/uploads";
+import { saveUpload, deleteUpload, uploadNameFromUrl } from "@/lib/storage";
 
 const MAX_SIZE = 8 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set(["jpg", "png", "webp", "gif", "pdf"]);
@@ -55,11 +54,7 @@ export async function POST(request: Request) {
   }
 
   const uniqueName = `${randomUUID()}.${detected.ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "media");
-  await mkdir(uploadDir, { recursive: true });
-  await writeFile(path.join(uploadDir, uniqueName), buffer);
-
-  const url = `/uploads/media/${uniqueName}`;
+  const url = await saveUpload("media", uniqueName, buffer);
   const alt = form.get("alt_text")?.toString() || file.name;
 
   try {
@@ -89,7 +84,7 @@ export async function POST(request: Request) {
     );
     return NextResponse.json({ success: true, id, url });
   } catch {
-    await unlink(path.join(uploadDir, uniqueName)).catch(() => {});
+    await deleteUpload("media", uniqueName);
     return NextResponse.json({ error: "Could not save file" }, { status: 500 });
   }
 }
@@ -130,8 +125,7 @@ export async function DELETE(request: Request) {
 
   const media = await query<{ path: string }>("SELECT path FROM media WHERE id = ?", [id]);
   if (media.length) {
-    const filePath = path.join(process.cwd(), "public", media[0].path.replace(/^\//, ""));
-    await unlink(filePath).catch(() => {});
+    await deleteUpload("media", uploadNameFromUrl(media[0].path));
   }
   await execute("DELETE FROM media WHERE id = ?", [id]);
   await logAudit(auth.userId, "media.delete", "media", id, null, null, request);

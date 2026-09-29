@@ -80,7 +80,7 @@ export function SetupPanel({ status, isAdmin }: { status: SetupStatus; isAdmin: 
         <h1 className="text-3xl font-bold tracking-tight">Database setup</h1>
         <p className="mt-2 text-slate-600">
           Applies the schema and seed data from <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm">database/</code>,
-          runs pending SQL files, and executes ad-hoc queries.
+          and runs pending SQL files.
         </p>
       </div>
 
@@ -127,7 +127,7 @@ export function SetupPanel({ status, isAdmin }: { status: SetupStatus; isAdmin: 
               type="password"
               value={secret}
               onChange={(e) => setSecret(e.target.value)}
-              placeholder="Setup secret (if SETUP_SECRET is set)"
+              placeholder="Setup secret (SETUP_SECRET)"
               className="w-full max-w-xs rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           )}
@@ -167,7 +167,8 @@ export function SetupPanel({ status, isAdmin }: { status: SetupStatus; isAdmin: 
         </p>
       </section>
 
-      {/* Ad-hoc query */}
+      {/* Ad-hoc query (disabled in production unless ENABLE_SETUP_QUERY=true) */}
+      {current.queryEnabled && (
       <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold">Run a query</h2>
         <textarea
@@ -181,6 +182,7 @@ export function SetupPanel({ status, isAdmin }: { status: SetupStatus; isAdmin: 
           {busy === `query:${query}` ? "Running…" : "Run query"}
         </button>
       </section>
+      )}
 
       {/* Output */}
       {output && (

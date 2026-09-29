@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { query, execute } from "@/lib/db";
-import { requireApiAdmin, ROLES } from "@/lib/admin";
+import { query, queryOne, execute } from "@/lib/db";
+import { requireApiAdmin, logAudit, ROLES } from "@/lib/admin";
+import { deleteUpload, uploadNameFromUrl } from "@/lib/storage";
 
 export async function GET() {
   const auth = await requireApiAdmin(ROLES.sales);
@@ -38,6 +39,13 @@ export async function DELETE(request: Request) {
   const id = Number(url.searchParams.get("id"));
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
+  const app = await queryOne<{ resume_path: string | null }>(
+    "SELECT resume_path FROM career_applications WHERE id = ?",
+    [id]
+  );
   await execute("DELETE FROM career_applications WHERE id = ?", [id]);
+  // Personal data: remove the resume file along with the application.
+  await deleteUpload("resumes", uploadNameFromUrl(app?.resume_path));
+  await logAudit(auth.userId, "application.delete", "career_application", id, null, null, request);
   return NextResponse.json({ success: true });
 }

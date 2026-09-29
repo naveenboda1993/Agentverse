@@ -2,6 +2,7 @@ import { getSessionUser } from "./auth";
 import { NextResponse } from "next/server";
 import { insert } from "./db";
 import { siteConfig } from "./site";
+import { getClientIp } from "./client-ip";
 
 export type AdminContext = {
   userId: number;
@@ -42,11 +43,18 @@ export const ROLES = {
 } as const;
 
 export async function requireApiAdmin(
-  roles: readonly string[] = ROLES.all
+  roles: readonly string[] = ROLES.all,
+  options: { allowPasswordChangePending?: boolean } = {}
 ): Promise<AdminContext | NextResponse> {
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (user.mustChangePassword && !options.allowPasswordChangePending) {
+    return NextResponse.json(
+      { error: "You must change the default password before making changes" },
+      { status: 403 }
+    );
   }
   if (!roles.includes(user.role)) {
     return NextResponse.json({ error: "You do not have permission to do that" }, { status: 403 });
@@ -55,7 +63,7 @@ export async function requireApiAdmin(
 }
 
 export async function logAudit(
-  userId: number,
+  userId: number | null,
   action: string,
   entityType?: string,
   entityId?: number | null,
@@ -74,7 +82,7 @@ export async function logAudit(
         entityId || null,
         oldValue !== undefined ? JSON.stringify(oldValue) : null,
         newValue !== undefined ? JSON.stringify(newValue) : null,
-        request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null,
+        request ? getClientIp(request) : null,
         request?.headers.get("user-agent")?.slice(0, 255) || null,
       ]
     );

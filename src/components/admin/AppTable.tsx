@@ -119,9 +119,7 @@ export function AppTable({ initialApplications }: { initialApplications: App[] }
                 <div className="mt-3 flex flex-wrap gap-3 text-sm">
                   {a.resume_path && (
                     <a
-                      href={a.resume_path}
-                      target="_blank"
-                      rel="noreferrer"
+                      href={`/api/admin/applications/${a.id}/resume`}
                       className="font-medium text-deep underline"
                     >
                       Download resume

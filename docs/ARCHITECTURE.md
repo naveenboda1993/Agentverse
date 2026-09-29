@@ -12,7 +12,7 @@ AgentVerse is a **server-rendered Next.js application** (App Router) that reads 
 └─────────────────────────────┘        │    pages from MySQL at req.  │
                                        │  • Route handlers = REST API │
 ┌─────────────────────────────┐        │  • /admin uses JWT cookie    │
-│  n8n (external)             │ ◄────► │  • Chat widget → n8n webhook │
+│  n8n (external)             │ ◄────► │  • /api/chat → n8n webhook   │
 │  Webhook + Google Gemini    │        └──────────┬───────────────────┘
 └─────────────────────────────┘                   │ mysql2/promise pool
                                        ┌──────────▼───────────────────┐
@@ -49,17 +49,17 @@ The `/setup` page + `/api/setup` route deploy and maintain the schema on any env
 
 ### AI Chatbot (n8n integration)
 
-The site includes a floating chat widget (`src/components/chat/`) that connects to an external n8n workflow via a webhook.
+The site includes a floating chat widget (`src/components/chat/`). The browser only talks to our own `/api/chat` route; the server (`src/lib/chat.ts`) forwards to the n8n webhook, so the webhook URL and system prompt are never exposed and the CSP can stay same-origin.
 
 1. The `ChatWidget` component renders a floating button (bottom-right). Clicking it expands a chat panel.
-2. User messages are POSTed as JSON `{ message, history }` to `NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL`.
+2. User messages are POSTed as JSON `{ message, history, sessionId }` to `/api/chat` (rate-limited per IP), which adds `systemPrompt` and forwards to `N8N_CHAT_WEBHOOK_URL` (with failover across comma-separated URLs). `Ai-chat.json` is the matching n8n workflow (Webhook → AI Agent + Gemini + memory keyed by `sessionId` → Respond to Webhook; health checks are answered without calling the LLM).
 3. The n8n workflow receives the webhook, processes it through an AI Agent node (powered by Google Gemini), and responds via "Respond to Webhook".
 4. The widget expects `{ output: "..." }`, `{ reply: "..." }`, `{ text: "..." }`, or `{ message: "..." }` in the response body.
 5. Messages are persisted in `localStorage` (max 50) for cross-page continuity.
 6. After 3+ user messages, a lead-capture email form appears (submits to `/api/newsletter`).
 7. Quick-reply suggestion chips are shown before the first user message.
 
-The chatbot is entirely client-rendered (`ssr: false`) and only activates when `NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL` is set.
+The widget is client-rendered (`ssr: false`); `GET /api/chat` reports whether the bot is configured and online (cached 60 s).
 
 ## Layers
 
@@ -78,9 +78,11 @@ The chatbot is entirely client-rendered (`ssr: false`) and only activates when `
 - **Passwords**: bcrypt with cost 12; never stored in plain text.
 - **Roles**: `admin`, `editor`, `author`, `viewer`. Only `admin` can manage users/audit; `author` is redirected from publish-related admin pages by `requireEditor()`.
 - **Validation**: every public and admin input goes through zod schemas before touching the DB (SQL is parameterized everywhere).
-- **Rate limiting**: in-memory limiter on `/api/admin/login` and `/api/contact`.
-- **Uploads**: MIME allow-list + 8 MB cap for media; 5 MB + MIME allow-list for resumes; files renamed to UUIDs.
-- **Setup**: `/setup` is open only while the DB is unseeded (first-run bootstrap), then locked to `admin`. Set `SETUP_SECRET` to guard the bootstrap window.
+- **Sessions**: every request re-checks the user in MySQL, so deactivation/role changes apply immediately. Logging in with the public default password yields a restricted session that can only change the password.
+- **Rate limiting**: in-memory limiter on login, contact, newsletter, careers and chat, keyed by a proxy-aware client IP (`src/lib/client-ip.ts`) that cannot be spoofed via `X-Forwarded-For`.
+- **Uploads**: content-sniffed type allow-list + 8 MB cap for media; 5 MB PDF/DOCX for resumes; files renamed to UUIDs and stored outside `public/` (`UPLOAD_DIR`). Media is served by `/uploads/media/[file]`; resumes only via an admin-only download route.
+- **Caching**: public content queries are cached in memory (`src/lib/content-cache.ts`, `CONTENT_CACHE_SECONDS`), cleared automatically on any write to a content table.
+- **Setup**: `/setup` needs `SETUP_SECRET` for first-run bootstrap (mandatory in production), fails closed if the DB check errors, and is admin-only once seeded. Raw SQL is disabled in production unless `ENABLE_SETUP_QUERY=true`.
 - **Headers**: `next.config.mjs` adds CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS (production).
 - **robots.txt** disallows `/admin`.
 

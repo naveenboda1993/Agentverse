@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { mainNav, ctas } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { StudentNavLink } from "@/components/lms/StudentNavLink";
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -97,7 +98,8 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="hidden lg:block">
+        <div className="hidden items-center gap-2 lg:flex">
+          <StudentNavLink className="rounded-lg px-3.5 py-2 text-sm font-medium text-ink/80 transition-colors hover:text-deep" />
           <Link href="/contact" className="btn-primary">
             {ctas.talkToExpert}
           </Link>
@@ -165,10 +167,14 @@ export function Header() {
                 )}
               </div>
             ))}
+            <StudentNavLink
+              onNavigate={() => setMobileOpen(false)}
+              className="btn-outline mt-5 w-full"
+            />
             <Link
               href="/contact"
               onClick={() => setMobileOpen(false)}
-              className="btn-primary mt-5 w-full"
+              className="btn-primary mt-3 w-full"
             >
               {ctas.talkToExpert}
             </Link>

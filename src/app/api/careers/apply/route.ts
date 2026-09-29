@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { mkdir, writeFile, unlink } from "fs/promises";
-import path from "path";
 import { careerApplicationSchema } from "@/lib/validation";
 import { insert, queryOne } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/client-ip";
+import { saveUpload, deleteUpload } from "@/lib/storage";
 import { detectFileType } from "@/lib/uploads";
 import { requireSameOrigin } from "@/lib/admin";
 
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const csrf = requireSameOrigin(request);
   if (csrf) return csrf;
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getClientIp(request);
 
   if (!rateLimit(`careers:${ip}`, 10, 60000)) {
     return NextResponse.json(
@@ -70,14 +70,11 @@ export async function POST(request: Request) {
   }
 
   const uniqueName = `${randomUUID()}.${detected.ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "resumes");
   let resumePath = "";
 
   try {
-    await mkdir(uploadDir, { recursive: true });
-    await writeFile(path.join(uploadDir, uniqueName), buffer);
-
-    resumePath = `/uploads/resumes/${uniqueName}`;
+    // Stored outside public/ — only admins can download it (see storage.ts).
+    resumePath = await saveUpload("resumes", uniqueName, buffer);
 
     await insert(
       `INSERT INTO career_applications
@@ -96,7 +93,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch {
-    if (resumePath) await unlink(path.join(uploadDir, uniqueName)).catch(() => {});
+    if (resumePath) await deleteUpload("resumes", uniqueName);
     return NextResponse.json(
       { error: "Could not submit your application. Please try again." },
       { status: 500 }

@@ -24,13 +24,12 @@ npm run dev        # http://localhost:3000
 npm run build && npm run start   # production
 ```
 
-Default admin login after seeding:
+Admin login after seeding: `admin@agentverseai.in` at `/admin/login`.
 
-```
-URL:   http://localhost:3000/admin/login
-Email: admin@agentverseai.in
-Pass:  Agentverse@2026   ← change immediately after first login
-```
+- **Production:** seed through `/setup` with `SETUP_SECRET` set. The admin password is taken from
+  `ADMIN_INITIAL_PASSWORD`, or generated and shown once in the setup output.
+- **Local / phpMyAdmin import:** the seed's public default password still works, but the CMS
+  forces you to choose a new one right after signing in.
 
 ## Pages
 
@@ -40,10 +39,11 @@ Pass:  Agentverse@2026   ← change immediately after first login
 | Solutions  | `/services`, `/services/[slug]` (8 services)                  |
 | Industries | `/industries`, `/industries/[slug]` (6 industries)            |
 | Content    | `/blog`, `/blog/[slug]`, `/learn`, `/learn/[category]/[slug]` |
+| Academy    | `/courses`, `/courses/[slug]`, lesson player, `/dashboard`, `/login`, `/register`, `/certificates/[code]` — see [LMS.md](docs/LMS.md) |
 | Company    | `/about`, `/case-studies`, `/faq`, `/careers`, `/contact`     |
 | Legal      | `/privacy-policy`, `/terms`                                   |
 | SEO        | `/sitemap.xml`, `/robots.txt`                                 |
-| Chatbot    | `/unsubscribe`, floating widget on all public pages           |
+| Chatbot    | `/unsubscribe`, floating widget on all pages (→ `/api/chat` → n8n) |
 | Admin CMS  | `/admin` + `/admin/login`                                     |
 | Setup      | `/setup` (first-run DB deploy: schema + seed)                 |
 
@@ -72,6 +72,7 @@ src/types/         shared TypeScript types
 See the [`docs/`](docs/) folder:
 
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — system design and data flow
+- [LMS.md](docs/LMS.md) — courses, lessons, quizzes, assignments, certificates
 - [DATABASE.md](docs/DATABASE.md) — all 24 tables and how they are used
 - [API.md](docs/API.md) — public + admin API reference
 - [DEPLOYMENT.md](docs/DEPLOYMENT.md) — shared hosting / VPS / Vercel setup

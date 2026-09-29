@@ -1,5 +1,6 @@
 import { query, queryOne } from "./db";
 import { readingTime } from "./db";
+import { cached } from "./content-cache";
 import type {
   Service,
   Industry,
@@ -10,7 +11,7 @@ import type {
   CareerJob,
 } from "@/types";
 
-export async function getSiteSettings(): Promise<Record<string, string>> {
+async function getSiteSettingsUncached(): Promise<Record<string, string>> {
   const rows = await query<{ setting_key: string; setting_value: string | null }>(
     "SELECT setting_key, setting_value FROM settings"
   );
@@ -21,7 +22,8 @@ export async function getSiteSettings(): Promise<Record<string, string>> {
   return out;
 }
 
-export async function getPublishedServices(): Promise<Service[]> {  const rows = await query<Service>(
+async function getPublishedServicesUncached(): Promise<Service[]> {
+  const rows = await query<Service>(
     `SELECT s.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM services s
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'service' AND seo.entity_id = s.id
@@ -31,7 +33,7 @@ export async function getPublishedServices(): Promise<Service[]> {  const rows =
   return rows;
 }
 
-export async function getServiceBySlug(slug: string): Promise<Service | null> {
+async function getServiceBySlugUncached(slug: string): Promise<Service | null> {
   return queryOne<Service>(
     `SELECT s.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM services s
@@ -41,7 +43,7 @@ export async function getServiceBySlug(slug: string): Promise<Service | null> {
   );
 }
 
-export async function getPublishedIndustries(): Promise<Industry[]> {
+async function getPublishedIndustriesUncached(): Promise<Industry[]> {
   return query<Industry>(
     `SELECT i.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM industries i
@@ -51,7 +53,7 @@ export async function getPublishedIndustries(): Promise<Industry[]> {
   );
 }
 
-export async function getIndustryBySlug(slug: string): Promise<Industry | null> {
+async function getIndustryBySlugUncached(slug: string): Promise<Industry | null> {
   return queryOne<Industry>(
     `SELECT i.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM industries i
@@ -61,7 +63,7 @@ export async function getIndustryBySlug(slug: string): Promise<Industry | null> 
   );
 }
 
-export async function getPublishedFaqs(): Promise<Faq[]> {
+async function getPublishedFaqsUncached(): Promise<Faq[]> {
   return query<Faq>(`SELECT * FROM faqs WHERE is_published = 1 ORDER BY order_index ASC, id ASC`);
 }
 
@@ -79,7 +81,7 @@ const POST_SELECT = `SELECT p.id, p.title, p.slug, p.excerpt, p.content, p.featu
      LEFT JOIN post_categories c ON c.id = p.category_id
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'post' AND seo.entity_id = p.id`;
 
-export async function getPublishedPosts(limit?: number): Promise<Post[]> {
+async function getPublishedPostsUncached(limit?: number): Promise<Post[]> {
   const rows = await query<PostRow>(
     `${POST_SELECT}
      WHERE p.status = 'published' AND p.published_at IS NOT NULL
@@ -89,7 +91,7 @@ export async function getPublishedPosts(limit?: number): Promise<Post[]> {
   return Promise.all(rows.map(withTags));
 }
 
-export async function getFeaturedPosts(limit = 3): Promise<Post[]> {
+async function getFeaturedPostsUncached(limit = 3): Promise<Post[]> {
   const rows = await query<PostRow>(
     `${POST_SELECT}
      WHERE p.status = 'published' AND p.published_at IS NOT NULL
@@ -104,7 +106,7 @@ function clampLimit(limit: number): number {
   return Math.min(Math.max(safe, 1), 100);
 }
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
+async function getPostBySlugUncached(slug: string): Promise<Post | null> {
   const row = await queryOne<PostRow>(
     `${POST_SELECT}
      WHERE p.slug = ? AND p.status = 'published'`,
@@ -124,7 +126,7 @@ async function withTags(post: PostRow): Promise<Post> {
   return { ...post, is_featured: Boolean(post.is_featured), tags: tags.map((t) => t.name) };
 }
 
-export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
+async function getRelatedPostsUncached(post: Post, limit = 3): Promise<Post[]> {
   const tagMatch =
     post.tags.length > 0
       ? `OR p.id IN (
@@ -145,7 +147,7 @@ export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
   return Promise.all(rows.map(withTags));
 }
 
-export async function getCategories(): Promise<{ name: string; slug: string; count: number }[]> {
+async function getCategoriesUncached(): Promise<{ name: string; slug: string; count: number }[]> {
   return query(
     `SELECT c.name, c.slug, COUNT(p.id) AS count
      FROM post_categories c
@@ -154,7 +156,7 @@ export async function getCategories(): Promise<{ name: string; slug: string; cou
   );
 }
 
-export async function getTags(): Promise<{ name: string; slug: string; count: number }[]> {
+async function getTagsUncached(): Promise<{ name: string; slug: string; count: number }[]> {
   return query(
     `SELECT t.name, t.slug, COUNT(r.post_id) AS count
      FROM post_tags t
@@ -163,7 +165,7 @@ export async function getTags(): Promise<{ name: string; slug: string; count: nu
   );
 }
 
-export async function getPublishedLearnArticles(): Promise<EducationalArticle[]> {
+async function getPublishedLearnArticlesUncached(): Promise<EducationalArticle[]> {
   return query<EducationalArticle>(
     `SELECT a.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM educational_articles a
@@ -173,7 +175,7 @@ export async function getPublishedLearnArticles(): Promise<EducationalArticle[]>
   );
 }
 
-export async function getLearnArticleBySlug(slug: string): Promise<EducationalArticle | null> {
+async function getLearnArticleBySlugUncached(slug: string): Promise<EducationalArticle | null> {
   return queryOne<EducationalArticle>(
     `SELECT a.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM educational_articles a
@@ -183,7 +185,7 @@ export async function getLearnArticleBySlug(slug: string): Promise<EducationalAr
   );
 }
 
-export async function getLearnCategories(): Promise<string[]> {
+async function getLearnCategoriesUncached(): Promise<string[]> {
   const rows = await query<{ category: string }>(
     `SELECT DISTINCT category FROM educational_articles
      WHERE status = 'published' ORDER BY category ASC`
@@ -191,7 +193,7 @@ export async function getLearnCategories(): Promise<string[]> {
   return rows.map((r) => r.category);
 }
 
-export async function getPublishedCaseStudies(): Promise<CaseStudy[]> {
+async function getPublishedCaseStudiesUncached(): Promise<CaseStudy[]> {
   return query<CaseStudy>(
     `SELECT cs.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM case_studies cs
@@ -201,7 +203,7 @@ export async function getPublishedCaseStudies(): Promise<CaseStudy[]> {
   );
 }
 
-export async function getCaseStudyBySlug(slug: string): Promise<CaseStudy | null> {
+async function getCaseStudyBySlugUncached(slug: string): Promise<CaseStudy | null> {
   return queryOne<CaseStudy>(
     `SELECT cs.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM case_studies cs
@@ -225,7 +227,7 @@ export type CmsPage = {
   og_image?: string;
 };
 
-export async function getPublishedPageBySlug(slug: string): Promise<CmsPage | null> {
+async function getPublishedPageBySlugUncached(slug: string): Promise<CmsPage | null> {
   return queryOne<CmsPage>(
     `SELECT p.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM pages p
@@ -235,7 +237,8 @@ export async function getPublishedPageBySlug(slug: string): Promise<CmsPage | nu
   );
 }
 
-export async function getActiveJobs(): Promise<CareerJob[]> {  const rows = await query<CareerJob>(
+async function getActiveJobsUncached(): Promise<CareerJob[]> {
+  const rows = await query<CareerJob>(
     `SELECT * FROM career_jobs WHERE is_active = 1
      ORDER BY created_at DESC`
   );
@@ -244,8 +247,30 @@ export async function getActiveJobs(): Promise<CareerJob[]> {  const rows = awai
   );
 }
 
-export async function getJobById(id: number): Promise<CareerJob | null> {
+async function getJobByIdUncached(id: number): Promise<CareerJob | null> {
   return queryOne<CareerJob>(`SELECT * FROM career_jobs WHERE id = ? AND is_active = 1`, [id]);
 }
 
 export { readingTime };
+
+// Public API: every loader is cached briefly (see content-cache.ts).
+export const getSiteSettings = cached("getSiteSettings", getSiteSettingsUncached);
+export const getPublishedServices = cached("getPublishedServices", getPublishedServicesUncached);
+export const getServiceBySlug = cached("getServiceBySlug", getServiceBySlugUncached);
+export const getPublishedIndustries = cached("getPublishedIndustries", getPublishedIndustriesUncached);
+export const getIndustryBySlug = cached("getIndustryBySlug", getIndustryBySlugUncached);
+export const getPublishedFaqs = cached("getPublishedFaqs", getPublishedFaqsUncached);
+export const getPublishedPosts = cached("getPublishedPosts", getPublishedPostsUncached);
+export const getFeaturedPosts = cached("getFeaturedPosts", getFeaturedPostsUncached);
+export const getPostBySlug = cached("getPostBySlug", getPostBySlugUncached);
+export const getRelatedPosts = cached("getRelatedPosts", getRelatedPostsUncached);
+export const getCategories = cached("getCategories", getCategoriesUncached);
+export const getTags = cached("getTags", getTagsUncached);
+export const getPublishedLearnArticles = cached("getPublishedLearnArticles", getPublishedLearnArticlesUncached);
+export const getLearnArticleBySlug = cached("getLearnArticleBySlug", getLearnArticleBySlugUncached);
+export const getLearnCategories = cached("getLearnCategories", getLearnCategoriesUncached);
+export const getPublishedCaseStudies = cached("getPublishedCaseStudies", getPublishedCaseStudiesUncached);
+export const getCaseStudyBySlug = cached("getCaseStudyBySlug", getCaseStudyBySlugUncached);
+export const getPublishedPageBySlug = cached("getPublishedPageBySlug", getPublishedPageBySlugUncached);
+export const getActiveJobs = cached("getActiveJobs", getActiveJobsUncached);
+export const getJobById = cached("getJobById", getJobByIdUncached);
