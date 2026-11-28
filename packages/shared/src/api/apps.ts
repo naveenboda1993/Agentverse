@@ -55,6 +55,8 @@ export type PlatformRelease = {
   latestVersion: string;
   /** Store page or download page for this platform. */
   updateUrl: string;
+  /** Published and downloadable (set in Admin → Apps). The download page shows "Coming soon" otherwise. */
+  available: boolean;
 };
 
 /** GET /api/v1/config */

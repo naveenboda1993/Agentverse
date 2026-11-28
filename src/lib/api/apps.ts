@@ -27,12 +27,15 @@ export const CONFIG_KEYS = [
   "android_min_version",
   "android_latest_version",
   "android_update_url",
+  "android_available",
   "ios_min_version",
   "ios_latest_version",
   "ios_update_url",
+  "ios_available",
   "desktop_min_version",
   "desktop_latest_version",
   "desktop_update_url",
+  "desktop_available",
 ] as const;
 export type ConfigKey = (typeof CONFIG_KEYS)[number];
 
@@ -40,12 +43,15 @@ const DEFAULTS: Record<ConfigKey, string> = {
   android_min_version: "1.0.0",
   android_latest_version: "1.0.0",
   android_update_url: "https://play.google.com/store/apps/details?id=in.agentverseai.app",
+  android_available: "0",
   ios_min_version: "1.0.0",
   ios_latest_version: "1.0.0",
   ios_update_url: "https://apps.apple.com/app/agentverse",
+  ios_available: "0",
   desktop_min_version: "1.0.0",
   desktop_latest_version: "1.0.0",
   desktop_update_url: `${siteConfig.url}/downloads/desktop`,
+  desktop_available: "0",
 };
 
 function isMissingTable(err: unknown): boolean {
@@ -88,6 +94,7 @@ export async function getAppConfig(): Promise<AppConfigResponse> {
     minVersion: v[`${p}_min_version`],
     latestVersion: v[`${p}_latest_version`],
     updateUrl: v[`${p}_update_url`],
+    available: v[`${p}_available`] === "1",
   });
   return { android: release("android"), ios: release("ios"), desktop: release("desktop") };
 }

@@ -66,7 +66,7 @@ AGENTVERSE_URL=https://staging.agentverseai.in npm start
 
 ## Before the first public release
 
-1. **Icon.** `assets/icon.png` is the 256×256 website logo. Replace it with a **1024×1024 PNG**: macOS builds need at least 512×512, and Windows and Linux icons look sharper.
+1. **Icon.** `assets/icon.png` is the 256×256 website logo, used for Windows and Linux. macOS needs at least 512×512, so the Mac build uses the default Electron icon for now. Replace `assets/icon.png` with a **1024×1024 PNG**, then add `"icon": "assets/icon.png"` under `build.mac` in `package.json`.
 2. **Code signing (recommended).** Unsigned apps show warnings (Windows SmartScreen, macOS Gatekeeper), and macOS auto-updates only work for signed apps. Add these repository secrets and the workflow signs automatically:
    - Windows / macOS certificate: `CSC_LINK` (base64 `.p12`/`.pfx`), `CSC_KEY_PASSWORD`.
    - macOS notarisation: `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`, then add `"notarize": true` under `build.mac` in `package.json`.
@@ -78,7 +78,7 @@ Auto-update reads from `https://agentverseai.in/downloads/desktop/` (the `publis
 
 | System | Files |
 | --- | --- |
-| Windows | `AgentVerse-<version>-win-*.exe`, `*.exe.blockmap`, `latest.yml` |
+| Windows | `AgentVerse-<version>-win-setup.exe` (one installer for x64 and ARM), `.exe.blockmap`, `latest.yml` |
 | macOS | `AgentVerse-<version>-mac-*.zip`, `*.zip.blockmap`, `*.dmg`, `latest-mac.yml` |
 | Linux | `AgentVerse-<version>-linux-*.AppImage`, `.deb`, `.rpm`, `latest-linux.yml`, `latest-linux-arm64.yml` |
 

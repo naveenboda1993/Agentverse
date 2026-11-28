@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 /**
  * Shown next to file fields only inside the AgentVerse desktop app
@@ -11,13 +11,13 @@ import { useEffect, useState } from "react";
  * intercepts and answers with its "Open in browser" dialog. In a normal
  * browser this component renders nothing.
  */
+
+const subscribe = () => () => {};
+const isDesktopApp = () => /AgentVerseDesktop\//.test(navigator.userAgent);
+const onServer = () => false;
+
 export function DesktopUploadNotice({ className = "" }: { className?: string }) {
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    setIsDesktop(/AgentVerseDesktop\//.test(navigator.userAgent));
-  }, []);
-
+  const isDesktop = useSyncExternalStore(subscribe, isDesktopApp, onServer);
   if (!isDesktop) return null;
 
   const openInBrowser = () => {

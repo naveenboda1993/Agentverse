@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CONFIG_KEYS } from "./apps";
+import { CONFIG_KEYS, type ConfigKey } from "./apps";
 
 /** Admin → Apps: compose a notification. */
 export const sendNotificationSchema = z.object({
@@ -25,12 +25,20 @@ const url = z
   .trim()
   .max(500)
   .refine((u) => /^https:\/\//i.test(u), { message: "Use an https:// link" });
+const flag = z.enum(["0", "1"]);
+
+function fieldSchema(key: ConfigKey) {
+  if (key.endsWith("_url")) return url.optional();
+  if (key.endsWith("_available")) return flag.optional();
+  return version.optional();
+}
 
 /** Admin → Apps: release settings. Every key is optional. */
 export const appConfigSchema = z
   .object(
-    Object.fromEntries(
-      CONFIG_KEYS.map((key) => [key, (key.endsWith("_url") ? url : version).optional()])
-    ) as Record<(typeof CONFIG_KEYS)[number], z.ZodOptional<z.ZodString>>
+    Object.fromEntries(CONFIG_KEYS.map((key) => [key, fieldSchema(key)])) as Record<
+      ConfigKey,
+      ReturnType<typeof fieldSchema>
+    >
   )
   .strict();

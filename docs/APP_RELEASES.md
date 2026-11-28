@@ -45,7 +45,7 @@ Admin → **Mobile & Desktop Apps** (admins and editors):
 
 ## Download page
 
-`/download` (linked in the footer and in the sitemap) shows the Google Play and App Store buttons and the desktop installers for Windows, macOS and Linux. Links come from Admin → Mobile & Desktop Apps: the store links, and the desktop download URL plus the **latest version**, which together give the installer file names (`AgentVerse-<version>-win-x64.exe` …). Set the latest desktop version only after its files are uploaded.
+`/download` (linked in the footer and in the sitemap) shows the Google Play and App Store buttons and the desktop installers for Windows, macOS and Linux. Links come from Admin → Mobile & Desktop Apps: the store links, and the desktop download URL plus the **latest version**, which together give the installer file names (`AgentVerse-<version>-win-setup.exe` …). Each platform shows **Coming soon** until you tick **Available for download**: tick it only after the app is live in the store, or, for desktop, after that version’s installers are uploaded.
 
 Inside the desktop app, upload fields on the website show "File uploads open in your web browser" with an **Open in browser** button.
 

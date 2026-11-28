@@ -17,8 +17,9 @@ export const metadata: Metadata = buildMetadata({
 type DesktopFile = { label: string; detail: string; file: string };
 
 /**
- * File names follow artifactName in apps/desktop/package.json. electron-builder
- * writes Linux x64 as x86_64 (AppImage, rpm) and amd64 (deb).
+ * File names follow artifactName in apps/desktop/package.json. Windows is one
+ * installer for x64 and ARM (nsis.artifactName). electron-builder writes Linux
+ * x64 as x86_64 (AppImage, rpm) and amd64 (deb).
  */
 function desktopFiles(version: string): { os: string; files: DesktopFile[] }[] {
   const name = (os: string, arch: string, ext: string) => `AgentVerse-${version}-${os}-${arch}.${ext}`;
@@ -26,8 +27,11 @@ function desktopFiles(version: string): { os: string; files: DesktopFile[] }[] {
     {
       os: "Windows",
       files: [
-        { label: "Windows installer", detail: "Windows 10 and 11 · Intel / AMD", file: name("win", "x64", "exe") },
-        { label: "Windows on ARM", detail: "Snapdragon laptops", file: name("win", "arm64", "exe") },
+        {
+          label: "Windows installer",
+          detail: "Windows 10 and 11 · Intel, AMD and ARM",
+          file: `AgentVerse-${version}-win-setup.exe`,
+        },
       ],
     },
     {
@@ -97,45 +101,56 @@ export default async function DownloadPage() {
               Company updates, services, blog and a quick contact form. No account needed.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a href={config.android.updateUrl} className="btn-primary" rel="noopener">
-                Get it on Google Play
-              </a>
-              <a href={config.ios.updateUrl} className="btn-outline" rel="noopener">
-                Download on the App Store
-              </a>
+              {config.android.available ? (
+                <a href={config.android.updateUrl} className="btn-primary" rel="noopener">
+                  Get it on Google Play
+                </a>
+              ) : (
+                <span className="btn-outline cursor-default opacity-70">Android: coming soon</span>
+              )}
+              {config.ios.available ? (
+                <a href={config.ios.updateUrl} className="btn-outline" rel="noopener">
+                  Download on the App Store
+                </a>
+              ) : (
+                <span className="btn-outline cursor-default opacity-70">iPhone &amp; iPad: coming soon</span>
+              )}
             </div>
-            <p className="mt-4 text-xs text-muted">
-              Android {config.android.latestVersion} · iPhone and iPad {config.ios.latestVersion}
-            </p>
           </div>
 
           <div className="card p-6">
             <h2 className="text-xl font-bold text-ink">Desktop</h2>
             <p className="mt-2 text-sm text-muted">
               Everything on the website, with your login, notifications and automatic updates.
-              Version {config.desktop.latestVersion}.
+              {config.desktop.available ? ` Version ${config.desktop.latestVersion}.` : ""}
             </p>
-            <div className="mt-5 space-y-5">
-              {desktop.map((group) => (
-                <div key={group.os}>
-                  <h3 className="mb-2 text-sm font-semibold text-ink">{group.os}</h3>
-                  <ul className="grid gap-2 sm:grid-cols-2">
-                    {group.files.map((f) => (
-                      <li key={f.file}>
-                        <a
-                          href={`${base}/${f.file}`}
-                          className="block rounded-xl border border-line px-4 py-3 hover:border-deep"
-                          download
-                        >
-                          <span className="block text-sm font-semibold text-deep">{f.label}</span>
-                          <span className="block text-xs text-muted">{f.detail}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            {!config.desktop.available ? (
+              <p className="mt-5 rounded-xl border border-line px-4 py-3 text-sm text-muted">
+                Coming soon for Windows, macOS and Linux.
+              </p>
+            ) : (
+              <div className="mt-5 space-y-5">
+                {desktop.map((group) => (
+                  <div key={group.os}>
+                    <h3 className="mb-2 text-sm font-semibold text-ink">{group.os}</h3>
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                      {group.files.map((f) => (
+                        <li key={f.file}>
+                          <a
+                            href={`${base}/${f.file}`}
+                            className="block rounded-xl border border-line px-4 py-3 hover:border-deep"
+                            download
+                          >
+                            <span className="block text-sm font-semibold text-deep">{f.label}</span>
+                            <span className="block text-xs text-muted">{f.detail}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
             <p className="mt-5 text-xs text-muted">
               File uploads (images, resumes, assignments) are done in your web browser. The desktop
               app opens the page in your browser when you need to upload.
