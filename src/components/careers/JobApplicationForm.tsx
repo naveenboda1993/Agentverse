@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DesktopUploadNotice } from "@/components/DesktopUploadNotice";
 
 export function JobApplicationForm({ jobId }: { jobId: number }) {
   const router = useRouter();
@@ -120,6 +121,7 @@ export function JobApplicationForm({ jobId }: { jobId: number }) {
         <label htmlFor={`resume-${jobId}`} className="mb-1.5 block text-sm font-medium text-ink">
           Resume (PDF or DOCX, max 5 MB) *
         </label>
+        <DesktopUploadNotice className="mb-2" />
         <input
           id={`resume-${jobId}`}
           name="resume"

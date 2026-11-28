@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { DesktopUploadNotice } from "@/components/DesktopUploadNotice";
 
 type SubmissionView = {
   id: number;
@@ -112,6 +113,7 @@ export function AssignmentPanel({
             </div>
             <div>
               <label className="label" htmlFor="file">File (PDF, Word, PowerPoint, Excel, ZIP or image · max 10 MB)</label>
+              <DesktopUploadNotice className="mb-2" />
               <input
                 id="file"
                 type="file"

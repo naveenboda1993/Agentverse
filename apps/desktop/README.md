@@ -31,7 +31,7 @@ Desktop extras:
 
 File uploads are **not** available in the desktop app. When someone clicks a file field, drops a file, or pastes an image, the app cancels it and offers **Open in browser**, which opens the same page in their default browser to upload there (they may need to sign in in the browser once). This covers the media library, blog and course images, course resources, job applications (resume) and assignment submissions.
 
-The app adds `AgentVerseDesktop/<version>` to its user agent, so the website can detect it later (for example to show a "Upload in your browser" hint instead of the file field).
+The app adds `AgentVerseDesktop/<version>` to its user agent. The website uses it to show a "File uploads open in your web browser" notice with an **Open in browser** button next to upload fields (`src/components/DesktopUploadNotice.tsx`).
 
 ### Security
 
@@ -82,7 +82,7 @@ Auto-update reads from `https://agentverseai.in/downloads/desktop/` (the `publis
 | macOS | `AgentVerse-<version>-mac-*.zip`, `*.zip.blockmap`, `*.dmg`, `latest-mac.yml` |
 | Linux | `AgentVerse-<version>-linux-*.AppImage`, `.deb`, `.rpm`, `latest-linux.yml`, `latest-linux-arm64.yml` |
 
-Upload the installers first and the `latest*.yml` files last, so no app sees a release before its files exist. Link the installers from a "Download the app" page on the website.
+Upload the installers first and the `latest*.yml` files last, so no app sees a release before its files exist. The website download page `/download` links these files.
 
 ## Code layout
 

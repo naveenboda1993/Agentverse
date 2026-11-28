@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { DesktopUploadNotice } from "@/components/DesktopUploadNotice";
 import type { LessonResource } from "@/lib/lms/types";
 import { formatBytes } from "@/lib/lms/format";
 
@@ -68,6 +69,7 @@ export function ResourceManager({ lessonId, resources }: { lessonId: number; res
       <form onSubmit={add} className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
         <input className="input" placeholder="Title (optional)" value={title} onChange={(e) => setTitle(e.target.value)} />
         <input className="input" placeholder="…or paste a link (https://)" value={url} disabled={!!file} onChange={(e) => setUrl(e.target.value)} />
+        <DesktopUploadNotice className="sm:col-span-2" />
         <input
           key={inputKey}
           type="file"

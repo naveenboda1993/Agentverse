@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { DesktopUploadNotice } from "@/components/DesktopUploadNotice";
 import type { Course } from "@/lib/lms/types";
 import { RichTextEditor } from "../RichTextEditor";
 
@@ -132,6 +133,7 @@ export function CourseForm({ course }: { course?: Course }) {
           </label>
         </div>
         <p className="mt-1 text-xs text-muted">16:9 image, e.g. 1280×720.</p>
+        <DesktopUploadNotice className="mt-2" />
       </div>
 
       <div className="mt-4 grid gap-4">
