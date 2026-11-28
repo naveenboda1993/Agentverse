@@ -5,6 +5,7 @@ import {
   getFeaturedPosts,
 } from "@/lib/content";
 import { formatDate } from "@/lib/utils";
+import { resolveAuthor } from "@/lib/site";
 import { Reveal } from "../animations";
 import { SectionHeading } from "../ui";
 
@@ -129,7 +130,7 @@ export async function BlogPreview() {
                 </h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{post.excerpt}</p>
                 <div className="mt-5 flex items-center gap-3 text-xs text-muted">
-                  <span>By {post.author}</span>
+                  <span>By {resolveAuthor(post.author).name}</span>
                   <span>·</span>
                   <span>{post.reading_time} min read</span>
                 </div>

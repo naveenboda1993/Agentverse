@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getPublishedServices, getServiceBySlug } from "@/lib/content";
 import { redirectIfPathRedirected } from "@/lib/redirects";
 import { buildMetadata } from "@/lib/seo";
+import { serviceSeo } from "@/lib/site";
 import { JsonLd, breadcrumbSchema, serviceSchema } from "@/lib/schema";
 import { Markdown } from "@/components/Markdown";
 import { Button } from "@/components/ui";
@@ -18,8 +19,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const service = await getServiceBySlug(slug);
   if (!service) return {};
-  const title = service.seo_title || `${service.title} | AgentVerse Technologies`;
-  const description = service.meta_description || service.short_description;
+  const seo = serviceSeo[slug];
+  const title = service.seo_title || seo?.title || service.title;
+  const description = service.meta_description || seo?.description || service.short_description;
   return buildMetadata({
     title,
     description,
@@ -39,6 +41,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
   const services = await getPublishedServices();
   const others = services.filter((s) => s.slug !== slug).slice(0, 4);
+  const heading = serviceSeo[slug]?.h1 || service.title;
 
   return (
     <>
@@ -49,7 +52,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           { name: service.title, href: `/services/${slug}` },
         ])}
       />
-      <JsonLd data={serviceSchema(service.title, service.short_description, `/services/${slug}`)} />
+      <JsonLd data={serviceSchema(heading, service.short_description, `/services/${slug}`)} />
 
       <section className="bg-mist pb-14 pt-32">
         <div className="container-x">
@@ -72,7 +75,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               </li>
             </ol>
           </nav>
-          <h1 className="max-w-3xl text-4xl font-bold text-ink sm:text-5xl">{service.title}</h1>
+          <h1 className="max-w-3xl text-4xl font-bold text-ink sm:text-5xl">{heading}</h1>
           <p className="mt-4 max-w-2xl text-lg text-muted">{service.short_description}</p>
         </div>
       </section>

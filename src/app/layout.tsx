@@ -16,8 +16,8 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "AgentVerse Technologies",
-    template: "%s | AgentVerse Technologies",
+    default: "AI Agent & Automation Company in Hyderabad | AgentVerse",
+    template: "%s | AgentVerse",
   },
   robots: {
     index: true,

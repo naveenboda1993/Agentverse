@@ -59,6 +59,10 @@ export async function Footer() {
             <Logo variant="light" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">{about}</p>
             <div className="mt-6 space-y-2 text-sm text-white/70">
+              <address className="not-italic">
+                {siteConfig.name} · {siteConfig.location.city}, {siteConfig.location.region},{" "}
+                {siteConfig.location.countryName}
+              </address>
               <a
                 href={siteConfig.url}
                 className="block hover:text-azure"
@@ -70,7 +74,11 @@ export async function Footer() {
               <a href={`mailto:${email}`} className="block hover:text-azure">
                 {email}
               </a>
-              {phone && <span className="block">{phone}</span>}
+              {phone && (
+                <a href={`tel:${phone.replace(/[^d+]/g, "")}`} className="block hover:text-azure">
+                  {phone}
+                </a>
+              )}
             </div>
             <div className="mt-6 flex gap-3">
               {[

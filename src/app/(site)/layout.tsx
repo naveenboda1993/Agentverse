@@ -9,10 +9,10 @@ import { JsonLd, organizationSchema, websiteSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} | AI Agents, AI Assistants & Business Automation`,
-    template: `%s | ${siteConfig.name}`,
+    default: siteConfig.homeTitle,
+    template: `%s | ${siteConfig.shortName}`,
   },
-  description: siteConfig.description,
+  description: siteConfig.homeDescription,
   keywords: siteConfig.keywords,
   icons: {
     icon: "/favicon.png",
@@ -21,15 +21,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: siteConfig.name,
-    title: `${siteConfig.name} | AI Agents, AI Assistants & Business Automation`,
-    description: siteConfig.description,
+    title: siteConfig.homeTitle,
+    description: siteConfig.homeDescription,
     url: siteConfig.url,
     images: [{ url: "/og-default.png", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.name,
-    description: siteConfig.description,
+    title: siteConfig.homeTitle,
+    description: siteConfig.homeDescription,
     images: ["/og-default.png"],
   },
 };
@@ -47,7 +47,7 @@ const plausibleDomain = (settings.plausible_domain || process.env.NEXT_PUBLIC_PL
 
   return (
     <>
-      <JsonLd data={organizationSchema()} />
+      <JsonLd data={organizationSchema({ telephone: settings.contact_phone || undefined })} />
       <JsonLd data={websiteSchema()} />
       <Header />
       <main className="flex-1">{children}</main>

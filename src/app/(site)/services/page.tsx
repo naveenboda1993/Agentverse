@@ -10,9 +10,9 @@ import { JsonLd, breadcrumbSchema } from "@/lib/schema";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
-  title: "AI Solutions & Software Services",
+  title: "AI, Automation & Software Services in Hyderabad",
   description:
-    "AI Agents, AI Assistants, Generative AI, business automation, AI integration, and custom software development from AgentVerse Technologies.",
+    "AI agents, chatbots, generative AI, business automation, AI integration and custom software development from AgentVerse in Hyderabad, India. Book a free consultation.",
   path: "/services",
 });
 

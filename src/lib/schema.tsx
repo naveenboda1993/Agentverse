@@ -2,20 +2,49 @@ import { siteConfig } from "./site";
 
 type Breadcrumb = { name: string; href: string };
 
-export function organizationSchema() {
+export function organizationSchema({ telephone }: { telephone?: string } = {}) {
+  const { city, region, postalCode, country } = siteConfig.location;
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "ProfessionalService",
+    "@id": `${siteConfig.url}/#organization`,
     name: siteConfig.name,
+    alternateName: siteConfig.shortName,
     url: siteConfig.url,
     email: siteConfig.email,
+    ...(telephone ? { telephone } : {}),
     logo: `${siteConfig.url}/logos/agentverse-logo.png`,
-    description: siteConfig.description,
+    image: `${siteConfig.url}/og-default.png`,
+    description: siteConfig.homeDescription,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: city,
+      addressRegion: region,
+      postalCode,
+      addressCountry: country,
+    },
+    areaServed: [
+      { "@type": "City", name: "Hyderabad" },
+      { "@type": "Country", name: "India" },
+      "Worldwide",
+    ],
+    knowsAbout: [
+      "AI agent development",
+      "AI chatbot development",
+      "WhatsApp chatbots",
+      "Business process automation",
+      "n8n automation",
+      "Web development",
+      "Mobile app development",
+      "Custom software development",
+    ],
     sameAs: [siteConfig.social.linkedin, siteConfig.social.twitter, siteConfig.social.facebook],
     contactPoint: {
       "@type": "ContactPoint",
       email: siteConfig.email,
+      ...(telephone ? { telephone } : {}),
       contactType: "customer support",
+      areaServed: "IN",
       availableLanguage: "English",
     },
   };
@@ -27,11 +56,7 @@ export function websiteSchema() {
     "@type": "WebSite",
     name: siteConfig.name,
     url: siteConfig.url,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${siteConfig.url}/search?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
+    publisher: { "@id": `${siteConfig.url}/#organization` },
   };
 }
 
@@ -67,12 +92,17 @@ export function serviceSchema(name: string, description: string, path: string) {
     description,
     url: `${siteConfig.url}${path}`,
     provider: {
-      "@type": "Organization",
+      "@type": "ProfessionalService",
+      "@id": `${siteConfig.url}/#organization`,
       name: siteConfig.name,
       url: siteConfig.url,
     },
     serviceType: name,
-    areaServed: "Worldwide",
+    areaServed: [
+      { "@type": "City", name: "Hyderabad" },
+      { "@type": "Country", name: "India" },
+      "Worldwide",
+    ],
   };
 }
 
@@ -83,6 +113,8 @@ export function blogPostingSchema({
   publishedTime,
   modifiedTime,
   author = siteConfig.name,
+  authorBio,
+  authorUrl,
   image,
 }: {
   title: string;
@@ -91,8 +123,11 @@ export function blogPostingSchema({
   publishedTime?: string;
   modifiedTime?: string;
   author?: string;
+  authorBio?: string;
+  authorUrl?: string;
   image?: string;
 }) {
+  const isOrg = !author || author === siteConfig.name || author === "AgentVerse Team";
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -102,8 +137,20 @@ export function blogPostingSchema({
     ...(image ? { image } : {}),
     datePublished: publishedTime,
     ...(modifiedTime ? { dateModified: modifiedTime } : {}),
-    author: { "@type": "Organization", name: author },
-    publisher: { "@type": "Organization", name: siteConfig.name },
+    author: isOrg
+      ? { "@type": "Organization", name: siteConfig.name, url: siteConfig.url }
+      : {
+          "@type": "Person",
+          name: author,
+          ...(authorBio ? { description: authorBio } : {}),
+          ...(authorUrl ? { url: authorUrl } : {}),
+          worksFor: { "@type": "Organization", name: siteConfig.name },
+        },
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      logo: { "@type": "ImageObject", url: `${siteConfig.url}/logos/agentverse-logo.png` },
+    },
   };
 }
 
