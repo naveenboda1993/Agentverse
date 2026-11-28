@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+*.p12
+*.pfx
+*.cer
+*.key
+.env*.local

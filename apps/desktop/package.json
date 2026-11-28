@@ -1,0 +1,117 @@
+{
+  "name": "agentverse-desktop",
+  "productName": "AgentVerse",
+  "version": "1.0.0",
+  "description": "AgentVerse desktop app for Windows, macOS and Linux",
+  "author": {
+    "name": "AgentVerse Technologies",
+    "email": "agentverse26@gmail.com"
+  },
+  "homepage": "https://agentverseai.in",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:linux": "npm run build && electron-builder --linux"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12",
+    "typescript": "~5.9.3"
+  },
+  "build": {
+    "appId": "in.agentverseai.desktop",
+    "productName": "AgentVerse",
+    "copyright": "Copyright © AgentVerse Technologies",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "protocols": [
+      {
+        "name": "AgentVerse",
+        "schemes": ["agentverse"]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://agentverseai.in/downloads/desktop"
+      }
+    ],
+    "artifactName": "AgentVerse-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64", "arm64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AgentVerse"
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "category": "public.app-category.business",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["x64", "arm64"]
+        }
+      ]
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "category": "Office",
+      "synopsis": "AgentVerse AI automation, courses and learning",
+      "maintainer": "AgentVerse Technologies <agentverse26@gmail.com>",
+      "vendor": "AgentVerse Technologies",
+      "executableName": "agentverse",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64", "arm64"]
+        },
+        {
+          "target": "deb",
+          "arch": ["x64", "arm64"]
+        },
+        {
+          "target": "rpm",
+          "arch": ["x64"]
+        }
+      ]
+    }
+  }
+}
