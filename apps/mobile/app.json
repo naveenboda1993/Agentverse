@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "AgentVerse",
+    "slug": "agentverse",
+    "scheme": "agentverse",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#071a33"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.agentverseai.app"
+    },
+    "android": {
+      "package": "in.agentverseai.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#071a33"
+      }
+    },
+    "plugins": ["expo-router"],
+    "extra": {
+      "apiUrl": "https://agentverseai.in"
+    }
+  }
+}

@@ -32,10 +32,23 @@ function corsHeaders(request: Request): Record<string, string> {
   return headers;
 }
 
-export function apiJson<T>(request: Request, body: T, status = 200): NextResponse {
+/**
+ * JSON response. Authenticated and write responses are never cached; pass
+ * `cacheSeconds` for public read-only content (home, services, posts).
+ */
+export function apiJson<T>(
+  request: Request,
+  body: T,
+  status = 200,
+  cacheSeconds = 0
+): NextResponse {
+  const cacheControl =
+    cacheSeconds > 0
+      ? `public, max-age=${cacheSeconds}, stale-while-revalidate=${cacheSeconds * 6}`
+      : "no-store";
   return NextResponse.json(body, {
     status,
-    headers: { ...corsHeaders(request), "Cache-Control": "no-store" },
+    headers: { ...corsHeaders(request), "Cache-Control": cacheControl },
   });
 }
 
@@ -43,9 +56,10 @@ export function apiError(
   request: Request,
   status: number,
   code: ApiErrorCode,
-  error: string
+  error: string,
+  fieldErrors?: Record<string, string>
 ): NextResponse {
-  return apiJson<ApiError>(request, { error, code }, status);
+  return apiJson<ApiError>(request, { error, code, ...(fieldErrors ? { fieldErrors } : {}) }, status);
 }
 
 /** Handles CORS preflight. Export as OPTIONS from every /api/v1 route. */

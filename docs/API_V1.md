@@ -4,12 +4,15 @@ The API used by the mobile app (Expo: Android, iOS, tablets) and the desktop app
 
 - Versioned under `/api/v1`, separate from the website's own `/api/*` routes, so the website can change without breaking installed apps.
 - Auth uses **Bearer tokens**, not cookies. The website keeps its cookie sessions unchanged.
+- **Sign-in is for the website and the desktop app only.** The mobile app uses only the public endpoints below (content and contact) and never signs in.
 - Request and response types live in [`packages/shared`](../packages/shared/src) (`@agentverse/shared`) and are shared with the apps.
 - **No uploads.** File uploads stay in the website only. Upload routes accept website cookie sessions, never app tokens. Apps show uploaded files by URL and send users to the website (in their browser) to upload.
 
 ## Setup
 
-1. Apply `database/mobile_api_schema.sql` (from `/setup`, or with the mysql client). It creates `api_refresh_tokens`.
+1. Apply from `/setup` (or with the mysql client), after `schema.sql`:
+   - `database/mobile_api_schema.sql` creates `api_refresh_tokens` (sign-in).
+   - `database/mobile_app_leads.sql` adds `contact_submissions.source`, so Admin → Leads can mark mobile enquiries. Until it runs, mobile enquiries are still saved, without the badge.
 2. Optional env vars (see [ENV.md](ENV.md)): `API_JWT_SECRET`, `API_ACCESS_TOKEN_MINUTES`, `API_REFRESH_TOKEN_DAYS`, `API_ALLOWED_ORIGINS`.
 
 ## Tokens
@@ -17,14 +20,31 @@ The API used by the mobile app (Expo: Android, iOS, tablets) and the desktop app
 | Token | Lifetime | Where the app keeps it |
 | --- | --- | --- |
 | Access token (JWT) | 15 minutes | Memory |
-| Refresh token | 30 days, **rotates on every refresh** | Expo SecureStore / Electron `safeStorage` |
+| Refresh token | 30 days, **rotates on every refresh** | Electron `safeStorage` (OS keychain) |
 
 - Send `Authorization: Bearer <accessToken>` on every request.
 - When a request returns `401`, or shortly before `accessTokenExpiresAt`, call `/auth/refresh` once, store **both** new tokens, and retry.
 - Using an old (already-rotated) refresh token signs that login out on every device it reached (`token_reused`). Make sure only one refresh runs at a time.
 - Each request re-checks the database, so disabling an account or signing out a device takes effect immediately.
 
-## Endpoints
+## Public endpoints (no sign-in; used by the mobile app)
+
+Read endpoints are cached for 5 minutes (`Cache-Control: public, max-age=300`). Types: `packages/shared/src/api/content.ts`.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/v1/home` | `{ site, services, latestPosts }`: company details (name, tagline, email, phone, WhatsApp, location, social links), service summaries, 5 latest/featured posts |
+| `GET /api/v1/services` | `{ services }` |
+| `GET /api/v1/services/:slug` | `{ service }` with `content` and `contentFormat` (`markdown` or `html`) |
+| `GET /api/v1/posts?page=1&pageSize=10` | `{ posts, page, pageSize, total, hasMore }` (pageSize max 30) |
+| `GET /api/v1/posts/:slug` | `{ post }` with `content`, `contentFormat`, `tags`, `updatedAt` |
+| `POST /api/v1/contact` | `201 { success: true }` |
+
+`POST /api/v1/contact` body: `{ name, email, phone?, company?, service?, message, consent: true }`. It uses the same rules as the website form and saves to `contact_submissions` with `source = 'mobile_app'`, so it appears in **Admin → Leads**. Validation errors return `400 validation_failed` with `fieldErrors`. Limit: 5 per IP per 10 minutes. No file attachments.
+
+Image URLs (`imageUrl`) are absolute.
+
+## Sign-in endpoints (website and desktop app only)
 
 ### `POST /api/v1/auth/login`
 

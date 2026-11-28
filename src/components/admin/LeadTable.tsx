@@ -14,6 +14,8 @@ export type Lead = {
   timeline: string | null;
   message: string;
   status: string;
+  /** "website" or "mobile_app"; missing until database/mobile_app_leads.sql is applied. */
+  source?: string | null;
   created_at: string;
 };
 
@@ -93,6 +95,11 @@ export function LeadTable({ initialLeads }: { initialLeads: Lead[] }) {
               <div className="min-w-0">
                 <p className="font-medium text-ink">
                   {l.name} {l.company && <span className="text-muted">· {l.company}</span>}
+                  {l.source === "mobile_app" && (
+                    <span className="ml-2 rounded-full bg-azure/10 px-2 py-0.5 text-xs font-semibold text-deep">
+                      Mobile app
+                    </span>
+                  )}
                 </p>
                 <p className="text-xs text-muted">
                   {l.email}

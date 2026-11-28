@@ -61,6 +61,13 @@ export type ApiErrorCode =
   | "unauthorized"
   | "token_reused"
   | "rate_limited"
+  | "not_found"
+  | "validation_failed"
   | "server_error";
 
-export type ApiError = { error: string; code: ApiErrorCode };
+export type ApiError = {
+  error: string;
+  code: ApiErrorCode;
+  /** Present with "validation_failed": field name → message. */
+  fieldErrors?: Record<string, string>;
+};

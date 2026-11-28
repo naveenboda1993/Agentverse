@@ -14,7 +14,9 @@ export default async function AdminLeadsPage() {
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-ink">Contact Leads</h1>
-        <p className="mt-1 text-sm text-muted">Enquiries submitted through the contact form</p>
+        <p className="mt-1 text-sm text-muted">
+          Enquiries from the website contact form and the mobile app
+        </p>
       </div>
       <LeadTable initialLeads={leads} />
     </div>
