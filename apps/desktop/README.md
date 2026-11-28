@@ -66,7 +66,7 @@ AGENTVERSE_URL=https://staging.agentverseai.in npm start
 
 ## Before the first public release
 
-1. **Icon.** `assets/icon.png` is the 256×256 website logo, used for Windows and Linux. macOS needs at least 512×512, so the Mac build uses the default Electron icon for now. Replace `assets/icon.png` with a **1024×1024 PNG**, then add `"icon": "assets/icon.png"` under `build.mac` in `package.json`.
+1. **Icon.** `assets/icon.png` is the 1024×1024 AgentVerse "A" on a white rounded tile, used for Windows, macOS and Linux. It is generated from `logos/agentverse-a-logo-source.png` (see the root README).
 2. **Code signing (recommended).** Unsigned apps show warnings (Windows SmartScreen, macOS Gatekeeper), and macOS auto-updates only work for signed apps. Add these repository secrets and the workflow signs automatically:
    - Windows / macOS certificate: `CSC_LINK` (base64 `.p12`/`.pfx`), `CSC_KEY_PASSWORD`.
    - macOS notarisation: `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`, then add `"notarize": true` under `build.mac` in `package.json`.

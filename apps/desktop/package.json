@@ -80,6 +80,7 @@
       "artifactName": "AgentVerse-${version}-win-setup.${ext}"
     },
     "mac": {
+      "icon": "assets/icon.png",
       "category": "public.app-category.business",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
