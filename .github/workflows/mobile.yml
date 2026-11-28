@@ -1,0 +1,70 @@
+name: Mobile app
+
+# Builds, submits or updates the Expo app with EAS.
+# Needs the repository secret EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+# Run it from the Actions tab.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        default: build
+        options:
+          - build              # store builds (.aab / .ipa) on EAS
+          - build-and-submit   # build, then upload to Google Play / App Store Connect
+          - update             # over-the-air JS update to installed apps (no store review)
+      platform:
+        description: Platform
+        type: choice
+        default: all
+        options:
+          - all
+          - android
+          - ios
+      message:
+        description: Update message (for "update")
+        type: string
+        default: Bug fixes and improvements
+
+permissions:
+  contents: read
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Build
+        if: inputs.action == 'build'
+        run: eas build --platform ${{ inputs.platform }} --profile production --non-interactive --no-wait
+
+      - name: Build and submit
+        if: inputs.action == 'build-and-submit'
+        run: eas build --platform ${{ inputs.platform }} --profile production --non-interactive --no-wait --auto-submit
+
+      - name: Over-the-air update
+        if: inputs.action == 'update'
+        env:
+          UPDATE_MESSAGE: ${{ inputs.message }}
+        run: eas update --channel production --platform ${{ inputs.platform }} --message "$UPDATE_MESSAGE" --non-interactive

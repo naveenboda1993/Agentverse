@@ -14,6 +14,7 @@ The API used by the mobile app (Expo: Android, iOS, tablets) and the desktop app
 1. Apply from `/setup` (or with the mysql client), after `schema.sql`:
    - `database/mobile_api_schema.sql` creates `api_refresh_tokens` (sign-in).
    - `database/mobile_app_leads.sql` adds `contact_submissions.source`, so Admin → Leads can mark mobile enquiries. Until it runs, mobile enquiries are still saved, without the badge.
+   - `database/mobile_push_releases.sql` creates `app_devices`, `app_notifications` and `app_config` (push notifications and version checks). See [APP_RELEASES.md](APP_RELEASES.md).
 2. Optional env vars (see [ENV.md](ENV.md)): `API_JWT_SECRET`, `API_ACCESS_TOKEN_MINUTES`, `API_REFRESH_TOKEN_DAYS`, `API_ALLOWED_ORIGINS`.
 
 ## Tokens
@@ -30,7 +31,7 @@ The API used by the mobile app (Expo: Android, iOS, tablets) and the desktop app
 
 ## Public endpoints (no sign-in; used by the mobile app)
 
-Read endpoints are cached for 5 minutes (`Cache-Control: public, max-age=300`). Types: `packages/shared/src/api/content.ts`.
+Read endpoints are cached for 5 minutes (`Cache-Control: public, max-age=300`) unless noted. Types: `packages/shared/src/api/content.ts` and `apps.ts`.
 
 | Endpoint | Returns |
 | --- | --- |
@@ -40,6 +41,10 @@ Read endpoints are cached for 5 minutes (`Cache-Control: public, max-age=300`). 
 | `GET /api/v1/posts?page=1&pageSize=10` | `{ posts, page, pageSize, total, hasMore }` (pageSize max 30) |
 | `GET /api/v1/posts/:slug` | `{ post }` with `content`, `contentFormat`, `tags`, `updatedAt` |
 | `POST /api/v1/contact` | `201 { success: true }` |
+| `POST /api/v1/devices` | `{ success: true }`: registers an Expo push token `{ token, platform: "android" | "ios", appVersion?, deviceName? }`. Limit 20 per IP per hour |
+| `DELETE /api/v1/devices` | `{ success: true }`: body `{ token }`, stops notifications to that device |
+| `GET /api/v1/notifications?after=<id>&audience=desktop` | `{ notifications }`: sent notifications newer than `after` (max 10, newest first; cached 1 minute). Used by the desktop app |
+| `GET /api/v1/config` | `{ android, ios, desktop }`, each `{ minVersion, latestVersion, updateUrl }`, set in Admin → Mobile & Desktop Apps |
 
 `POST /api/v1/contact` body: `{ name, email, phone?, company?, service?, message, consent: true }`. It uses the same rules as the website form and saves to `contact_submissions` with `source = 'mobile_app'`, so it appears in **Admin → Leads**. Validation errors return `400 validation_failed` with `fieldErrors`. Limit: 5 per IP per 10 minutes. No file attachments.
 
