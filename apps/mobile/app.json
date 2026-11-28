@@ -40,7 +40,11 @@
       "expo-updates"
     ],
     "extra": {
-      "apiUrl": "https://agentverseai.in"
+      "apiUrl": "https://agentverseai.in",
+      "router": {},
+      "eas": {
+        "projectId": "271e1f30-4547-4f64-b74c-286ec398ec4a"
+      }
     },
     "runtimeVersion": {
       "policy": "appVersion"
@@ -48,6 +52,7 @@
     "updates": {
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
-    }
+    },
+    "owner": "naveenboda"
   }
 }
