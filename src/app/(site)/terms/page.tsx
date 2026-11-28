@@ -4,7 +4,8 @@ import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
   title: "Terms of Service",
-  description: "Terms of service for using the AgentVerse Technologies website.",
+  description:
+    "Terms of service for using the AgentVerse Technologies website and services, including content, enquiries, courses and limitations of liability.",
   path: "/terms",
 });
 

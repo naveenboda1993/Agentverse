@@ -8,9 +8,9 @@ import { Reveal } from "@/components/animations";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Industries We Serve",
+  title: "AI Solutions by Industry | Hyderabad & India",
   description:
-    "AI and automation solutions for healthcare, finance, retail, education, manufacturing, and startups.",
+    "AI agents, chatbots and automation for healthcare, finance, retail, education, manufacturing and startups across India, from Hyderabad. Book a free call.",
   path: "/industries",
 });
 

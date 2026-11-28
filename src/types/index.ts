@@ -51,6 +51,7 @@ export type Faq = {
 
 export type Post = {
   id: number;
+  updated_at?: Date | null;
   title: string;
   slug: string;
   excerpt: string;

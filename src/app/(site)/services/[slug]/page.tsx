@@ -90,7 +90,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               <h2 className="text-lg font-semibold text-ink">Start a project</h2>
               <p className="mt-2 text-sm text-muted">
                 Tell us about your workflow. We will recommend the right AI solution for your
-                business.
+                business. Based in Hyderabad, we work with clients across India and worldwide.
               </p>
               <Button href="/contact" className="mt-5 w-full">
                 Discuss Your Project
