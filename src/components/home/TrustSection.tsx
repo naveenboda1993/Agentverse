@@ -1,36 +1,31 @@
 import Link from "next/link";
 import { Reveal } from "../animations";
 import { SectionHeading } from "../ui";
+import { whatWeDo } from "@/lib/home-content";
 
 const cards = [
   {
-    title: "AI Agents",
-    description:
-      "AI systems that can understand goals, use tools, and complete multi-step workflows.",
-    href: "/services/ai-agents",
+    ...whatWeDo[0],
+    href: `/services/${whatWeDo[0].slug}`,
     icon: (
       <path d="M12 2a3.5 3.5 0 011.34 6.73c.4.47.66 1.06.66 1.77v2H7v-2c0-.71.26-1.3.66-1.77A3.5 3.5 0 0112 2zm-5 9.5v2a3 3 0 003 3h4a3 3 0 003-3v-2M7 17h10v2a2 2 0 01-2 2H9a2 2 0 01-2-2v-2z" />
     ),
   },
   {
-    title: "AI Assistants",
-    description: "Intelligent assistants for employees, customers, and internal teams.",
-    href: "/services/ai-assistants",
+    ...whatWeDo[1],
+    href: `/services/${whatWeDo[1].slug}`,
     icon: (
       <path d="M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2zm3 6h.01M8.5 13.5h.01M12 11h.01M13.5 13.5h.01M17 11h.01M18.5 13.5h.01M4 18l-1 3h2l-1-3z" />
     ),
   },
   {
-    title: "Business Automation",
-    description: "Automate repetitive processes and connect existing business systems.",
-    href: "/services/business-automation",
+    ...whatWeDo[2],
+    href: `/services/${whatWeDo[2].slug}`,
     icon: <path d="M4 7h16M4 12h16M4 17h10M14 20l5-5-2-2-5 5z" />,
   },
   {
-    title: "Custom Software",
-    description:
-      "Build scalable web, mobile, and SaaS applications powered by modern technologies.",
-    href: "/services/software-development",
+    ...whatWeDo[3],
+    href: `/services/${whatWeDo[3].slug}`,
     icon: <path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-3 16" />,
   },
 ];

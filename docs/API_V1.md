@@ -35,7 +35,7 @@ Read endpoints are cached for 5 minutes (`Cache-Control: public, max-age=300`) u
 
 | Endpoint | Returns |
 | --- | --- |
-| `GET /api/v1/home` | `{ site, services, latestPosts }`: company details (name, tagline, email, phone, WhatsApp, location, social links), service summaries, 5 latest/featured posts |
+| `GET /api/v1/home` | `{ site, services, latestPosts }`: company details (name, tagline, email, phone, WhatsApp, location, social links), service summaries, 5 latest/featured posts. Also (optional, app 1.1+): `intro`, `highlights`, `whatWeDo`, `agentComparison`, `process`, `industries`, `caseStudies` (max 3), `faqs` (max 5). The copy is shared with the website home page (`src/lib/home-content.ts`) |
 | `GET /api/v1/services` | `{ services }` |
 | `GET /api/v1/services/:slug` | `{ service }` with `content` and `contentFormat` (`markdown` or `html`) |
 | `GET /api/v1/posts?page=1&pageSize=10` | `{ posts, page, pageSize, total, hasMore }` (pageSize max 30) |
