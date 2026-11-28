@@ -1,4 +1,4 @@
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import DOMPurify from "isomorphic-dompurify";
 
@@ -7,8 +7,20 @@ function isHtml(content: string): boolean {
   return trimmed.startsWith("<") && /[a-z][\s\S]*>/.test(trimmed);
 }
 
+// The page template owns the only <h1>; demote any "# heading" inside CMS content to <h2>.
+function demoteH1(html: string): string {
+  return html.replace(/<(\/?)h1(\s|>)/gi, "<$1h2$2");
+}
+
+const markdownComponents: Components = {
+  h1: ({ node, ...props }) => {
+    void node;
+    return <h2 {...props} />;
+  },
+};
+
 function sanitize(html: string): string {
-  return DOMPurify.sanitize(html, {
+  return demoteH1(DOMPurify.sanitize(html, {
     ALLOWED_TAGS: [
       "h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr",
       "strong", "em", "u", "s", "a", "img",
@@ -21,7 +33,7 @@ function sanitize(html: string): string {
       "class", "id", "title", "colspan", "rowspan",
     ],
     ALLOW_DATA_ATTR: false,
-  });
+  }));
 }
 
 export function Markdown({ children }: { children: string }) {
@@ -31,7 +43,9 @@ export function Markdown({ children }: { children: string }) {
   }
   return (
     <div className="prose-av">
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+        {children}
+      </ReactMarkdown>
     </div>
   );
 }

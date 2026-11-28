@@ -4,7 +4,8 @@ import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
   title: "Privacy Policy",
-  description: "How AgentVerse Technologies collects, uses, and protects your information.",
+  description:
+    "How AgentVerse Technologies, an AI and software company in Hyderabad, India, collects, uses, stores and protects your personal information.",
   path: "/privacy-policy",
 });
 

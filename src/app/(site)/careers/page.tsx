@@ -9,9 +9,9 @@ import { CtaSection } from "@/components/home/FaqSection";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Careers at AgentVerse",
+  title: "Careers — AI & Software Jobs in Hyderabad",
   description:
-    "Join AgentVerse Technologies. We hire AI engineers, full-stack developers, and product-minded people who care about building software that works.",
+    "Join AgentVerse in Hyderabad. We hire AI engineers, full-stack developers and product-minded people who care about building software that works.",
   path: "/careers",
 });
 

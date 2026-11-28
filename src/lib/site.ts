@@ -216,3 +216,43 @@ export function resolveAuthor(raw?: string | null): { name: string; bio: string;
   const key = (raw || "").trim().toLowerCase();
   return authorProfiles[key] ?? { name: raw?.trim() || "AgentVerse Team", bio: "" };
 }
+
+/** Hyderabad/India-targeted SEO copy per industry slug. A CMS seo_title / meta_description still wins. */
+export const industrySeo: Record<string, { title: string; h1: string; description: string }> = {
+  healthcare: {
+    title: "AI Solutions for Healthcare in Hyderabad & India",
+    h1: "AI & Automation for Hospitals and Clinics",
+    description:
+      "AI chatbots, appointment automation and document AI for hospitals, clinics and diagnostic labs in Hyderabad and across India. Book a free consultation.",
+  },
+  finance: {
+    title: "AI Solutions for Finance & Fintech in India",
+    h1: "AI & Automation for Finance and Fintech",
+    description:
+      "AI agents for document processing, KYC, reconciliation and customer support for finance and fintech teams across India, from Hyderabad. Book a free call.",
+  },
+  retail: {
+    title: "AI & E-commerce Automation for Retail in India",
+    h1: "AI & Automation for Retail and E-commerce",
+    description:
+      "WhatsApp bots, AI product search and order automation for retail and e-commerce brands in Hyderabad and across India. Book a free consultation today.",
+  },
+  education: {
+    title: "AI for Schools & Colleges in Hyderabad & India",
+    h1: "AI for Schools, Colleges and EdTech",
+    description:
+      "AI chatbots for admissions, student support and fee follow-ups for schools, colleges and edtech in Hyderabad and across India. Book a free consultation.",
+  },
+  manufacturing: {
+    title: "AI & Automation for Manufacturing in India",
+    h1: "AI & Automation for Manufacturing",
+    description:
+      "AI agents for quality checks, inventory, purchase orders and reporting for manufacturers in Telangana and across India. Book a free consultation today.",
+  },
+  startups: {
+    title: "AI & MVP Development for Startups in Hyderabad",
+    h1: "AI Products and MVPs for Startups",
+    description:
+      "MVP, SaaS and AI product development for startups in Hyderabad and across India: from idea to launch in weeks. Book a free consultation with our team.",
+  },
+};

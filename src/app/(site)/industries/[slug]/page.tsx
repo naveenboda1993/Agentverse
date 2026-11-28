@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { getIndustryBySlug, getPublishedIndustries, getPublishedFaqs } from "@/lib/content";
 import { redirectIfPathRedirected } from "@/lib/redirects";
 import { buildMetadata } from "@/lib/seo";
-import { JsonLd, breadcrumbSchema } from "@/lib/schema";
+import { JsonLd, breadcrumbSchema, faqPageSchema } from "@/lib/schema";
+import { industrySeo, siteConfig } from "@/lib/site";
 import { Markdown } from "@/components/Markdown";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Button } from "@/components/ui";
@@ -19,8 +20,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const industry = await getIndustryBySlug(slug);
   if (!industry) return {};
-  const title = industry.seo_title || `${industry.title} AI Solutions`;
-  const description = industry.meta_description || industry.short_description;
+  const seo = industrySeo[slug];
+  const title = industry.seo_title || seo?.title || `${industry.title} AI Solutions`;
+  const description = industry.meta_description || seo?.description || industry.short_description;
   return buildMetadata({
     title,
     description,
@@ -45,8 +47,16 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
     f.category.toLowerCase().includes(industry.title.toLowerCase())
   );
 
+  const heading = industrySeo[slug]?.h1 || `AI Solutions for ${industry.title}`;
+  const { city, region, countryName } = siteConfig.location;
+
   return (
     <>
+      {industryFaqs.length > 0 && (
+        <JsonLd
+          data={faqPageSchema(industryFaqs.map((f) => ({ question: f.question, answer: f.answer })))}
+        />
+      )}
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", href: "/" },
@@ -76,10 +86,12 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
               </li>
             </ol>
           </nav>
-          <h1 className="max-w-3xl text-4xl font-bold text-ink sm:text-5xl">
-            AI Solutions for {industry.title}
-          </h1>
+          <h1 className="max-w-3xl text-4xl font-bold text-ink sm:text-5xl">{heading}</h1>
           <p className="mt-4 max-w-2xl text-lg text-muted">{industry.short_description}</p>
+          <p className="mt-3 max-w-2xl text-base text-muted">
+            We build these solutions from {city}, {region}, for {industry.title.toLowerCase()}{" "}
+            businesses across {countryName} and worldwide.
+          </p>
         </div>
       </section>
 

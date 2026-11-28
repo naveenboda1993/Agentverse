@@ -72,7 +72,7 @@ type PostRow = Omit<Post, "tags" | "is_featured"> & {
 };
 
 const POST_SELECT = `SELECT p.id, p.title, p.slug, p.excerpt, p.content, p.featured_image,
-            p.status, p.is_featured, p.published_at, p.reading_time,
+            p.status, p.is_featured, p.published_at, p.updated_at, p.reading_time,
             u.name AS author,
             c.name AS category, c.slug AS category_slug,
             seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image

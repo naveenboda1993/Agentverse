@@ -29,6 +29,7 @@ export async function generateMetadata({
     canonicalUrl: post.canonical_url || undefined,
     type: "article",
     publishedTime: post.published_at ? new Date(post.published_at).toISOString() : undefined,
+    modifiedTime: post.updated_at ? new Date(post.updated_at).toISOString() : undefined,
     images: post.og_image ? [post.og_image] : post.featured_image ? [post.featured_image] : undefined,
   });
 }
@@ -72,6 +73,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           description: post.excerpt || post.title,
           path: `/blog/${slug}`,
           publishedTime: post.published_at ? new Date(post.published_at).toISOString() : undefined,
+          modifiedTime: post.updated_at ? new Date(post.updated_at).toISOString() : undefined,
           author: author.name,
           authorBio: author.bio,
           authorUrl: author.url,
