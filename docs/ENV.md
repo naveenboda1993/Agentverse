@@ -26,6 +26,7 @@ Copy `.env.example` → `.env.local` and fill in real values. Never commit `.env
 | `API_JWT_SECRET` | falls back to `AUTH_SECRET` | Signs mobile/desktop app access tokens (`/api/v1`). Changing it signs out app access tokens; refresh tokens keep working. |
 | `API_ACCESS_TOKEN_MINUTES` | `15` | App access token lifetime. |
 | `API_REFRESH_TOKEN_DAYS` | `30` | App refresh token lifetime (rotates on every refresh). |
+| `EXPO_ACCESS_TOKEN` | *(empty)* | Only needed if "Enhanced push security" is on in the Expo dashboard; sent when the server delivers mobile push notifications. |
 | `API_ALLOWED_ORIGINS` | `app://agentverse` | Comma-separated origins allowed to call `/api/v1` cross-origin (the Electron app). Mobile apps don't need an entry. |
 | `SETUP_SECRET` | *(empty)* | Shared secret for `/setup` **before** the DB is seeded (sent as `x-setup-secret`). **Required in production** — without it bootstrap is locked. Also accepted when the seed check fails (DB unreachable) so you can diagnose; never grants access once seeded — then only an admin login works. |
 | `ENABLE_SETUP_QUERY` | `false` | Enables the raw "Run a query" SQL box on `/setup` in production (admins only). Always on in development. |

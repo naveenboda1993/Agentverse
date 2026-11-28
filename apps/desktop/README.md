@@ -24,6 +24,8 @@ Desktop extras:
 | Downloads | Normal "Save as" dialog |
 | Auto-updates | Checks on launch and every 6 hours; Help → Check for updates |
 | Single instance | Opening the app again focuses the existing window |
+| Notifications | Announcements sent from Admin → Mobile & Desktop Apps appear as system notifications (checked every 15 minutes); clicking opens the page |
+| Version check | Below the minimum version set in the admin panel, the app asks the user to download the update |
 
 ### Uploads happen in the browser only
 
@@ -45,6 +47,7 @@ Builds run on GitHub Actions (`.github/workflows/desktop.yml`) for all three sys
 - **Actions → Desktop app → Run workflow**, or push a tag: `git tag desktop-v1.0.0 && git push origin desktop-v1.0.0`.
 - Download the installers from the run's **Artifacts**.
 - Pull requests that change `apps/desktop` only type-check and compile.
+- A tag push also creates a **draft GitHub Release** with all installers. Full release steps: [docs/APP_RELEASES.md](../../docs/APP_RELEASES.md).
 
 On your own computer (each system builds its own installers; macOS builds need a Mac):
 
@@ -89,6 +92,7 @@ src/
   preload.ts       Blocks file pickers / drops / pastes (exposes nothing to the page)
   menu.ts          Application menu and right-click menu
   updater.ts       electron-updater (packaged builds only)
+  notifications.ts Native notifications from /api/v1/notifications, minimum-version check
   windowState.ts   Remembers size, position and zoom
   config.ts        Website URL, Go-menu links, URL helpers
 renderer/

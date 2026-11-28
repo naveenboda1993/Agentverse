@@ -19,6 +19,7 @@ import {
   siteUrl,
 } from "./config";
 import { attachContextMenu, buildAppMenu } from "./menu";
+import { startNotifications } from "./notifications";
 import { initUpdater } from "./updater";
 import { initialBounds, loadWindowState, trackWindowState } from "./windowState";
 
@@ -103,6 +104,7 @@ async function start(): Promise<void> {
 
   createMainWindow();
   initUpdater(() => mainWindow);
+  startNotifications({ getWindow: () => mainWindow, openUrl: openSiteUrl });
 
   app.on("activate", () => {
     // macOS: clicking the dock icon with no windows open.
@@ -114,6 +116,18 @@ async function start(): Promise<void> {
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
+
+/** Opens a website URL in the main window (re-creating it on macOS if closed). */
+function openSiteUrl(url: string): void {
+  if (!isAppUrl(url)) return;
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    pendingUrl = url;
+    createMainWindow();
+    return;
+  }
+  void mainWindow.loadURL(url);
+  focusWindow();
+}
 
 function loadPath(pathname: string): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;

@@ -88,6 +88,7 @@ See the [`docs/`](docs/) folder:
 - [LMS.md](docs/LMS.md) — courses, lessons, quizzes, assignments, certificates
 - [DATABASE.md](docs/DATABASE.md) — all 24 tables and how they are used
 - [API.md](docs/API.md) — public + admin API reference
+- [APP_RELEASES.md](docs/APP_RELEASES.md) — push notifications, app updates and store releases
 - [API_V1.md](docs/API_V1.md) — `/api/v1` for the mobile and desktop apps (tokens, content, contact)
 - [DEPLOYMENT.md](docs/DEPLOYMENT.md) — shared hosting / VPS / Vercel setup
 - [ENV.md](docs/ENV.md) — every environment variable explained

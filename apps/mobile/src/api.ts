@@ -1,6 +1,9 @@
 // Type-only imports: the shared package is never bundled into the app.
 import type {
   ApiError,
+  AppConfigResponse,
+  RegisterDeviceRequest,
+  RegisterDeviceResponse,
   ContactRequest,
   ContactResponse,
   HomeResponse,
@@ -11,7 +14,7 @@ import type {
 } from "@agentverse/shared";
 import { API_URL } from "./config";
 
-/** Public content API. The mobile app never signs in, so no tokens are sent. */
+/** Public API. The mobile app never signs in, so no tokens are sent. */
 
 export class ApiRequestError extends Error {
   constructor(
@@ -68,6 +71,9 @@ export const api = {
   post: (slug: string) => request<PostResponse>(`/api/v1/posts/${encodeURIComponent(slug)}`),
   contact: (body: ContactRequest) =>
     request<ContactResponse>("/api/v1/contact", { method: "POST", body: JSON.stringify(body) }),
+  config: () => request<AppConfigResponse>("/api/v1/config"),
+  registerDevice: (body: RegisterDeviceRequest) =>
+    request<RegisterDeviceResponse>("/api/v1/devices", { method: "POST", body: JSON.stringify(body) }),
 };
 
 export function errorMessage(error: unknown): string {

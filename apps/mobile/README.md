@@ -13,6 +13,14 @@ It has **no sign-in**. It shows public AgentVerse content and sends enquiries:
 
 Enquiries are saved in the same `contact_submissions` table as the website form and appear in **Admin → Leads** with a "Mobile app" badge. Sign-in exists only on the website and the desktop app. File uploads exist only on the website.
 
+Also included:
+
+- **Push notifications** sent from Admin → Mobile & Desktop Apps. Tapping one opens the blog post, service or tab in the app. The device registers anonymously (`POST /api/v1/devices`).
+- **Over-the-air updates** with EAS Update (`expo-updates`), so JavaScript changes reach phones without a store review.
+- **Version check** on launch (`GET /api/v1/config`): "Update required" below the minimum version, "Update available" below the latest.
+
+Setup (Expo project, Firebase/APNs credentials) and releases: [docs/APP_RELEASES.md](../../docs/APP_RELEASES.md).
+
 ## Run it (on your development machine)
 
 ```bash
@@ -42,6 +50,7 @@ eas build --platform android   # .aab for Google Play
 eas build --platform ios       # for the App Store (needs an Apple Developer account)
 ```
 
+- Store builds and submissions can also run from GitHub: Actions → **Mobile app** (needs the `EXPO_TOKEN` secret). Profiles are in `eas.json`.
 - Bundle ID / package name: `in.agentverseai.app` (change in `app.json` before the first store upload; it can't change later).
 - `assets/icon.png` is the 256×256 website logo. Replace it with a 1024×1024 PNG before publishing, and add a proper splash image.
 
@@ -54,6 +63,9 @@ app/                 Expo Router screens
   blog/[slug]        Article
 src/
   api.ts             API client (no auth)
+  push.ts            Push registration and notification taps
+  version.ts         App version + comparison
+  components/UpdateGate.tsx  Update required / available
   useApi.ts          Loading / error / pull-to-refresh hook
   html.ts            Builds the article page (Markdown → HTML)
   components/        UI pieces and the WebView article renderer
