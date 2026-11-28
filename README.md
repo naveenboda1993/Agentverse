@@ -64,7 +64,8 @@ apps/desktop/      Electron desktop app (wraps the website; uploads in browser)
 packages/shared/   @agentverse/shared: /api/v1 types and zod schemas for the apps
 database/          schema.sql (24 tables), seed.sql, LMS and app-API schema files (applied via /setup)
 docs/              architecture, database, API, deployment, env, CMS, SEO, backup
-public/logos/      resized brand assets
+logos/             original "A" logo artwork + a transparent 1024px export (source for every icon)
+public/logos/      resized brand assets (logo tile, favicon and app icons are generated from logos/)
 src/app/           routes; (site) = public layout, admin/ = CMS, api/ = route handlers, api/v1 = app API
 src/components/    layout, homepage sections, forms, admin UI, chat widget
 src/lib/           db pool, content data layer, auth, validation (zod), SEO helpers

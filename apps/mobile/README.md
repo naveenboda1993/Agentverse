@@ -52,7 +52,7 @@ eas build --platform ios       # for the App Store (needs an Apple Developer acc
 
 - Store builds and submissions can also run from GitHub: Actions → **Mobile app** (needs the `EXPO_TOKEN` secret). Profiles are in `eas.json`.
 - Bundle ID / package name: `in.agentverseai.app` (change in `app.json` before the first store upload; it can't change later).
-- `assets/icon.png` is the 256×256 website logo. Replace it with a 1024×1024 PNG before publishing, and add a proper splash image.
+- Icons (from `logos/agentverse-a-logo-source.png`): `assets/icon.png` 1024×1024 store icon, `adaptive-icon.png` Android adaptive foreground (white background), `splash-icon.png` splash, `notification-icon.png` white-on-transparent Android notification icon, `logo.png` in-app logo.
 
 ## Code layout
 

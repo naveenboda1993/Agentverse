@@ -60,7 +60,7 @@ Inside the desktop app, upload fields on the website show "File uploads open in 
    - App Store: create the app in App Store Connect. EAS Submit uploads to TestFlight; submit for review from App Store Connect.
 4. When it's live, update the store links and versions in Admin → Mobile & Desktop Apps.
 
-Before the first store upload, replace `apps/mobile/assets/icon.png` with a 1024×1024 icon. Android notification icons must be a **white-on-transparent** PNG: add one and point the `expo-notifications` plugin `icon` in `app.json` at it.
+The store icon (1024×1024), Android adaptive icon, splash and white-on-transparent notification icon are in `apps/mobile/assets/` and already set in `app.json`.
 
 ### Desktop (Windows, macOS, Linux)
 
