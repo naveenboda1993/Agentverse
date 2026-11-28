@@ -4,6 +4,10 @@
     "slug": "agentverse",
     "scheme": "agentverse",
     "version": "1.0.0",
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -22,10 +26,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      },
-      "permissions": [
-        "POST_NOTIFICATIONS"
-      ]
+      }
     },
     "plugins": [
       "expo-router",
@@ -51,7 +52,8 @@
     },
     "updates": {
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/271e1f30-4547-4f64-b74c-286ec398ec4a"
     },
     "owner": "naveenboda"
   }
