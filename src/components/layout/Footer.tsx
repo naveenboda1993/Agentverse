@@ -32,6 +32,7 @@ const columns = [
     links: [
       { label: "Learning Hub", href: "/learn" },
       { label: "Blog", href: "/blog" },
+      { label: "Download the App", href: "/download" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms of Service", href: "/terms" },
     ],
@@ -75,7 +76,7 @@ export async function Footer() {
                 {email}
               </a>
               {phone && (
-                <a href={`tel:${phone.replace(/[^d+]/g, "")}`} className="block hover:text-azure">
+                <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="block hover:text-azure">
                   {phone}
                 </a>
               )}

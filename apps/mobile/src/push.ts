@@ -1,7 +1,7 @@
-import Constants from "expo-constants";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
-import { router } from "expo-router";
+import { router, useRootNavigationState } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Linking, Platform } from "react-native";
 import { api } from "./api";
@@ -29,9 +29,15 @@ function projectId(): string | undefined {
   return extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 }
 
+/**
+ * Expo Go can't receive remote push on Android (removed in SDK 53) and uses
+ * Expo's own project on iOS, so push only runs in real builds (EAS / dev builds).
+ */
+const PUSH_SUPPORTED = Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+
 async function registerForPush(): Promise<void> {
   // Simulators and emulators can't receive push notifications.
-  if (!Device.isDevice) return;
+  if (!PUSH_SUPPORTED || !Device.isDevice) return;
 
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {
@@ -82,7 +88,11 @@ export function usePushNotifications(): void {
   const handled = useRef<string | null>(null);
   const lastResponse = Notifications.useLastNotificationResponse();
 
+  // The navigator must be mounted before router.push (cold start from a tap).
+  const navigationReady = !!useRootNavigationState()?.key;
+
   useEffect(() => {
+    if (!PUSH_SUPPORTED) return;
     registerForPush().catch(() => {
       // Registration is retried on the next launch.
     });
@@ -95,12 +105,11 @@ export function usePushNotifications(): void {
 
   // Tapping a notification (also when it launched the app).
   useEffect(() => {
-    if (!lastResponse) return;
+    if (!lastResponse || !navigationReady) return;
     if (lastResponse.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
     const key = lastResponse.notification.request.identifier;
     if (handled.current === key) return;
     handled.current = key;
-    // Let the navigator mount before navigating on a cold start.
-    setTimeout(() => openTarget(lastResponse.notification.request.content.data), 0);
-  }, [lastResponse]);
+    openTarget(lastResponse.notification.request.content.data);
+  }, [lastResponse, navigationReady]);
 }

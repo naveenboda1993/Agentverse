@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { DesktopUploadNotice } from "@/components/DesktopUploadNotice";
 
 export type MediaItem = {
   id: number;
@@ -62,6 +63,7 @@ export function MediaManager({ initialMedia }: { initialMedia: MediaItem[] }) {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
+        <DesktopUploadNotice className="w-full" />
         <input
           type="file"
           ref={fileRef}

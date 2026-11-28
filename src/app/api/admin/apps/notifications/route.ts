@@ -12,12 +12,20 @@ export async function GET() {
   const auth = await requireApiAdmin(ROLES.sales);
   if (auth instanceof NextResponse) return auth;
 
-  const notifications = await query(
-    `SELECT id, title, body, link_path, audience, status, sent_count, failed_count,
-            error_message, created_at, sent_at
-       FROM app_notifications ORDER BY id DESC LIMIT 50`
-  );
-  return NextResponse.json({ notifications });
+  try {
+    const notifications = await query(
+      `SELECT id, title, body, link_path, audience, status, sent_count, failed_count,
+              error_message, created_at, sent_at
+         FROM app_notifications ORDER BY id DESC LIMIT 50`
+    );
+    return NextResponse.json({ notifications });
+  } catch (err) {
+    // database/mobile_push_releases.sql not applied yet.
+    if ((err as { code?: string }).code === "ER_NO_SUCH_TABLE") {
+      return NextResponse.json({ notifications: [] });
+    }
+    throw err;
+  }
 }
 
 /** POST — send a notification to the mobile and/or desktop apps. */

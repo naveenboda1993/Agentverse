@@ -43,6 +43,12 @@ Admin → **Mobile & Desktop Apps** (admins and editors):
 - Below **latest version** → one dismissible **Update available** prompt (mobile).
 - Raise these only after the new version is live in the store, or users will be locked out.
 
+## Download page
+
+`/download` (linked in the footer and in the sitemap) shows the Google Play and App Store buttons and the desktop installers for Windows, macOS and Linux. Links come from Admin → Mobile & Desktop Apps: the store links, and the desktop download URL plus the **latest version**, which together give the installer file names (`AgentVerse-<version>-win-setup.exe` …). Each platform shows **Coming soon** until you tick **Available for download**: tick it only after the app is live in the store, or, for desktop, after that version’s installers are uploaded.
+
+Inside the desktop app, upload fields on the website show "File uploads open in your web browser" with an **Open in browser** button.
+
 ## Store releases
 
 ### Mobile (Google Play and App Store)

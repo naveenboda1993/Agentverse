@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export type SentNotification = {
@@ -277,7 +278,10 @@ export function AppsManager({
         <p className="mb-5 mt-1 text-sm text-muted">
           Apps older than the <strong>minimum version</strong> show an &ldquo;Update required&rdquo; screen.
           Apps older than the <strong>latest version</strong> show a dismissible &ldquo;Update available&rdquo;
-          message. Raise these only after the new version is live in the store.
+          message. Raise these only after the new version is live in the store. Tick{" "}
+          <strong>Available for download</strong> once the app is published (or, for desktop, once
+          the installer files for the latest version are uploaded) so the{" "}
+          <Link href="/download" className="text-deep underline">download page</Link> links to it.
         </p>
         <div className="grid gap-5 md:grid-cols-3">
           {PLATFORMS.map((p) => (
@@ -311,6 +315,16 @@ export function AppsManager({
                   onChange={setField(`${p.key}_update_url`)}
                 />
               </div>
+              <label className="flex items-center gap-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={config[`${p.key}_available`] === "1"}
+                  onChange={(e) =>
+                    setConfig((c) => ({ ...c, [`${p.key}_available`]: e.target.checked ? "1" : "0" }))
+                  }
+                />
+                Available for download
+              </label>
             </fieldset>
           ))}
         </div>

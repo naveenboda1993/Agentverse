@@ -22,7 +22,7 @@ export default async function ContactPage() {
     // Render without phone numbers if the DB is unavailable.
   }
   const phone = settings.contact_phone || "";
-  const whatsapp = (settings.whatsapp_number || phone).replace(/[^d]/g, "");
+  const whatsapp = (settings.whatsapp_number || phone).replace(/[^\d]/g, "");
   const { city, region, postalCode, countryName } = siteConfig.location;
 
   return (
@@ -66,7 +66,7 @@ export default async function ContactPage() {
                 <div className="mt-4 flex flex-wrap gap-3 text-sm">
                   {phone && (
                     <a
-                      href={`tel:${phone.replace(/[^d+]/g, "")}`}
+                      href={`tel:${phone.replace(/[^\d+]/g, "")}`}
                       className="font-semibold text-deep hover:underline"
                     >
                       Call {phone}

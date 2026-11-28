@@ -66,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/courses", latest(courses.map(rowDate)), "weekly", 0.9),
     page("/case-studies", latest(caseStudies.map(rowDate)), "monthly", 0.7),
     page("/careers", STATIC_UPDATED, "monthly", 0.7),
+    page("/download", STATIC_UPDATED, "monthly", 0.5),
     page("/faq", latest([STATIC_UPDATED, faqs[0]?.updated_at]), "monthly", 0.6),
     page("/privacy-policy", STATIC_UPDATED, "yearly", 0.3),
     page("/terms", STATIC_UPDATED, "yearly", 0.3),

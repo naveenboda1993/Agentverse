@@ -31,7 +31,7 @@ Desktop extras:
 
 File uploads are **not** available in the desktop app. When someone clicks a file field, drops a file, or pastes an image, the app cancels it and offers **Open in browser**, which opens the same page in their default browser to upload there (they may need to sign in in the browser once). This covers the media library, blog and course images, course resources, job applications (resume) and assignment submissions.
 
-The app adds `AgentVerseDesktop/<version>` to its user agent, so the website can detect it later (for example to show a "Upload in your browser" hint instead of the file field).
+The app adds `AgentVerseDesktop/<version>` to its user agent. The website uses it to show a "File uploads open in your web browser" notice with an **Open in browser** button next to upload fields (`src/components/DesktopUploadNotice.tsx`).
 
 ### Security
 
@@ -66,7 +66,7 @@ AGENTVERSE_URL=https://staging.agentverseai.in npm start
 
 ## Before the first public release
 
-1. **Icon.** `assets/icon.png` is the 256×256 website logo. Replace it with a **1024×1024 PNG**: macOS builds need at least 512×512, and Windows and Linux icons look sharper.
+1. **Icon.** `assets/icon.png` is the 256×256 website logo, used for Windows and Linux. macOS needs at least 512×512, so the Mac build uses the default Electron icon for now. Replace `assets/icon.png` with a **1024×1024 PNG**, then add `"icon": "assets/icon.png"` under `build.mac` in `package.json`.
 2. **Code signing (recommended).** Unsigned apps show warnings (Windows SmartScreen, macOS Gatekeeper), and macOS auto-updates only work for signed apps. Add these repository secrets and the workflow signs automatically:
    - Windows / macOS certificate: `CSC_LINK` (base64 `.p12`/`.pfx`), `CSC_KEY_PASSWORD`.
    - macOS notarisation: `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`, then add `"notarize": true` under `build.mac` in `package.json`.
@@ -78,11 +78,11 @@ Auto-update reads from `https://agentverseai.in/downloads/desktop/` (the `publis
 
 | System | Files |
 | --- | --- |
-| Windows | `AgentVerse-<version>-win-*.exe`, `*.exe.blockmap`, `latest.yml` |
+| Windows | `AgentVerse-<version>-win-setup.exe` (one installer for x64 and ARM), `.exe.blockmap`, `latest.yml` |
 | macOS | `AgentVerse-<version>-mac-*.zip`, `*.zip.blockmap`, `*.dmg`, `latest-mac.yml` |
 | Linux | `AgentVerse-<version>-linux-*.AppImage`, `.deb`, `.rpm`, `latest-linux.yml`, `latest-linux-arm64.yml` |
 
-Upload the installers first and the `latest*.yml` files last, so no app sees a release before its files exist. Link the installers from a "Download the app" page on the website.
+Upload the installers first and the `latest*.yml` files last, so no app sees a release before its files exist. The website download page `/download` links these files.
 
 ## Code layout
 
