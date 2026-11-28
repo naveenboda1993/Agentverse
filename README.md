@@ -4,6 +4,15 @@ Production-ready corporate website and admin CMS for **AgentVerse Technologies**
 
 Built with **Next.js 16 (App Router, TypeScript, Tailwind CSS v4)** and **MySQL/MariaDB**. All content is stored in a relational database and editable through a password-protected admin panel at `/admin`.
 
+The same backend and database also serve two client apps:
+
+| App | Platforms | Sign-in | Details |
+| --- | --- | --- | --- |
+| [`apps/mobile`](apps/mobile/README.md) | Android, iPhone, iPad, Android tablets (Expo) | None: home, services, blog, contact form (enquiries appear in Admin → Leads) | Uses the public [`/api/v1`](docs/API_V1.md) endpoints |
+| [`apps/desktop`](apps/desktop/README.md) | Windows, macOS, Linux (Electron) | Website login (learners and staff) | Shows the live website, so every web feature is included |
+
+File uploads are available **only in the web browser**. The desktop app sends upload actions to the browser, and the mobile app has none.
+
 ## Quick start
 
 ```bash
@@ -50,10 +59,13 @@ Admin login after seeding: `admin@agentverseai.in` at `/admin/login`.
 ## Project structure
 
 ```
-database/          schema.sql (24 tables) and seed.sql (demo content + admin user)
+apps/mobile/       Expo mobile app (no sign-in)
+apps/desktop/      Electron desktop app (wraps the website; uploads in browser)
+packages/shared/   @agentverse/shared: /api/v1 types and zod schemas for the apps
+database/          schema.sql (24 tables), seed.sql, LMS and app-API schema files (applied via /setup)
 docs/              architecture, database, API, deployment, env, CMS, SEO, backup
 public/logos/      resized brand assets
-src/app/           routes; (site) = public layout, admin/ = CMS, api/ = route handlers
+src/app/           routes; (site) = public layout, admin/ = CMS, api/ = route handlers, api/v1 = app API
 src/components/    layout, homepage sections, forms, admin UI, chat widget
 src/lib/           db pool, content data layer, auth, validation (zod), SEO helpers
 src/types/         shared TypeScript types
@@ -65,6 +77,7 @@ src/types/         shared TypeScript types
 - `npm run build` — production build (`next build --webpack`; webpack is used so the build also works on old-glibc hosts like Hostinger)
 - `npm run start` — serve the production build (honors `$PORT`)
 - `npm run lint` — ESLint (must pass clean)
+- `npm run typecheck` — TypeScript check
 - `npm run fmt` — Prettier format
 
 ## Documentation
@@ -75,6 +88,7 @@ See the [`docs/`](docs/) folder:
 - [LMS.md](docs/LMS.md) — courses, lessons, quizzes, assignments, certificates
 - [DATABASE.md](docs/DATABASE.md) — all 24 tables and how they are used
 - [API.md](docs/API.md) — public + admin API reference
+- [API_V1.md](docs/API_V1.md) — `/api/v1` for the mobile and desktop apps (tokens, content, contact)
 - [DEPLOYMENT.md](docs/DEPLOYMENT.md) — shared hosting / VPS / Vercel setup
 - [ENV.md](docs/ENV.md) — every environment variable explained
 - [CMS_GUIDE.md](docs/CMS_GUIDE.md) — how to use the admin panel
@@ -83,4 +97,4 @@ See the [`docs/`](docs/) folder:
 
 ## Tech stack
 
-Next.js 16.3.1 · React 19 · TypeScript (strict) · Tailwind CSS v4 · anime.js 4 · mysql2 · bcryptjs · zod · jose (JWT) · react-markdown · remark-gfm · n8n chatbot integration
+Next.js 16 · React 19 · TypeScript (strict) · Tailwind CSS v4 · anime.js 4 · mysql2 · bcryptjs · zod · jose (JWT) · react-markdown · remark-gfm · n8n chatbot integration · Expo (mobile) · Electron (desktop)
