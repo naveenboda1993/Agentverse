@@ -20,13 +20,13 @@
     "isomorphic-dompurify": "^3.22.0",
     "jose": "^6.2.8",
     "mysql2": "^3.23.3",
-    "next": "16.3.1",
+    "next": "16.4.5",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-markdown": "^10.1.0",
     "react-quill-new": "^3.8.3",
     "remark-gfm": "^4.0.1",
-    "zod": "^4.4.3"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -37,7 +37,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.1",
     "prettier": "^3.6.2",
-    "sharp": "^0.35.3",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.12",
     "typescript": "^5"
