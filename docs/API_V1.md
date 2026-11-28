@@ -5,6 +5,7 @@ The API used by the mobile app (Expo: Android, iOS, tablets) and the desktop app
 - Versioned under `/api/v1`, separate from the website's own `/api/*` routes, so the website can change without breaking installed apps.
 - Auth uses **Bearer tokens**, not cookies. The website keeps its cookie sessions unchanged.
 - **Sign-in is for the website and the desktop app only.** The mobile app uses only the public endpoints below (content and contact) and never signs in.
+- The desktop app ([`apps/desktop`](../apps/desktop/README.md)) shows the live website, so today it signs in with the website's own login (cookies in its persistent profile) and doesn't call `/api/v1`. The token endpoints below are ready for native desktop features that need them later.
 - Request and response types live in [`packages/shared`](../packages/shared/src) (`@agentverse/shared`) and are shared with the apps.
 - **No uploads.** File uploads stay in the website only. Upload routes accept website cookie sessions, never app tokens. Apps show uploaded files by URL and send users to the website (in their browser) to upload.
 

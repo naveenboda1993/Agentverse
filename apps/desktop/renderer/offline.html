@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgentVerse — offline</title>
+    <style>
+      :root {
+        --ink: #0f172a;
+        --muted: #64748b;
+        --deep: #1e3a8a;
+        --mist: #f1f5f9;
+        --card: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #e2e8f0;
+          --muted: #94a3b8;
+          --deep: #60a5fa;
+          --mist: #0b1220;
+          --card: #111a2e;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--mist);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      main {
+        max-width: 440px;
+        width: 100%;
+        text-align: center;
+        background: var(--card);
+        border-radius: 16px;
+        padding: 40px 28px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      }
+      img { width: 72px; height: 72px; border-radius: 16px; }
+      h1 { font-size: 22px; margin: 20px 0 8px; }
+      p { color: var(--muted); margin: 0 0 24px; }
+      small { display: block; color: var(--muted); margin-top: 20px; font-size: 12px; }
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        background: var(--deep);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        padding: 12px 28px;
+        cursor: pointer;
+      }
+      button:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="../assets/icon.png" alt="" />
+      <h1>You're offline</h1>
+      <p>AgentVerse couldn't reach the server. Check your internet connection and try again.</p>
+      <button id="retry" type="button" autofocus>Try again</button>
+      <small id="reason"></small>
+    </main>
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var target = "https://agentverseai.in/";
+        try {
+          var parsed = new URL(params.get("url") || "");
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") target = parsed.toString();
+        } catch (e) {}
+        var reason = params.get("reason");
+        if (reason) document.getElementById("reason").textContent = reason;
+        function retry() { location.href = target; }
+        document.getElementById("retry").addEventListener("click", retry);
+        window.addEventListener("online", retry);
+      })();
+    </script>
+  </body>
+</html>
