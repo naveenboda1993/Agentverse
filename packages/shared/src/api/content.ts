@@ -59,10 +59,43 @@ export type PostDetail = PostSummary & {
   updatedAt: string | null;
 };
 
+export type HomeHighlight = { value: string; label: string };
+
+/** A "what we do" card; `slug` is the service it links to. */
+export type HomeFeature = { slug: string; title: string; description: string };
+
+export type HomeStep = { number: string; title: string; description: string };
+
+export type IndustrySummary = { slug: string; title: string; summary: string; url: string };
+
+export type CaseStudySummary = {
+  slug: string;
+  title: string;
+  client: string;
+  industry: string;
+  summary: string;
+  url: string;
+};
+
+export type FaqItem = { question: string; answer: string };
+
+/** Section heading + short text, as on the website home page. */
+export type HomeSectionIntro = { title: string; text: string };
+
 export type HomeResponse = {
   site: SiteInfo;
   services: ServiceSummary[];
   latestPosts: PostSummary[];
+  // Added for the richer mobile home screen (app 1.1). Optional so the app
+  // still works against an older server.
+  intro?: { eyebrow: string; headline: string[]; text: string };
+  highlights?: HomeHighlight[];
+  whatWeDo?: HomeSectionIntro & { items: HomeFeature[] };
+  agentComparison?: HomeSectionIntro & { chatbot: string[]; agent: string[] };
+  process?: HomeSectionIntro & { steps: HomeStep[] };
+  industries?: IndustrySummary[];
+  caseStudies?: CaseStudySummary[];
+  faqs?: FaqItem[];
 };
 
 export type ServicesResponse = { services: ServiceSummary[] };

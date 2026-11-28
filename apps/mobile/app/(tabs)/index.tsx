@@ -18,6 +18,16 @@ import { useApi } from "@/useApi";
 import { colors, radius, spacing, TWO_COLUMN_WIDTH } from "@/theme";
 import { Button, Card, Container, ErrorView, LoadingView, Pill, SectionTitle } from "@/components/ui";
 import { formatDate } from "@/format";
+import {
+  AgentComparison,
+  CaseStudies,
+  ContactBand,
+  Faqs,
+  Highlights,
+  HowWeWork,
+  Industries,
+  WhatWeDo,
+} from "@/components/home";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -31,7 +41,7 @@ export default function HomeScreen() {
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
   if (!data) return null;
 
-  const { site, services, latestPosts } = data;
+  const { site, services, latestPosts, intro } = data;
   const quickActions: { icon: IconName; label: string; url: string }[] = [
     ...(site.phone ? [{ icon: "call-outline" as const, label: "Call", url: `tel:${site.phone.replace(/[^\d+]/g, "")}` }] : []),
     ...(site.whatsapp ? [{ icon: "logo-whatsapp" as const, label: "WhatsApp", url: `https://wa.me/${site.whatsapp}` }] : []),
@@ -52,8 +62,25 @@ export default function HomeScreen() {
             <Image source={require("../../assets/logo.png")} style={styles.logo} contentFit="contain" />
             <Text style={styles.brand}>{site.name}</Text>
           </View>
-          <Text style={styles.heroTitle}>AI Agents &amp; Business Automation Company in {site.location.city}</Text>
-          <Text style={styles.heroText}>{site.description}</Text>
+          {intro ? (
+            <>
+              <Text style={styles.heroEyebrow}>{intro.eyebrow}</Text>
+              <Text style={styles.heroTitle}>
+                {intro.headline.map((line, i) => (
+                  <Text key={line} style={i === intro.headline.length - 1 ? styles.heroAccent : undefined}>
+                    {line}
+                    {i < intro.headline.length - 1 ? "\n" : ""}
+                  </Text>
+                ))}
+              </Text>
+              <Text style={styles.heroText}>{intro.text}</Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.heroTitle}>AI Agents &amp; Business Automation Company in {site.location.city}</Text>
+              <Text style={styles.heroText}>{site.description}</Text>
+            </>
+          )}
           <View style={[styles.heroButtons, twoColumns && { flexDirection: "row" }]}>
             <Button label="Talk to us" onPress={() => router.navigate("/contact")} style={styles.heroButton} />
             <Button
@@ -63,6 +90,7 @@ export default function HomeScreen() {
               style={styles.heroButton}
             />
           </View>
+          {data.highlights?.length ? <Highlights items={data.highlights} /> : null}
         </Container>
       </View>
 
@@ -83,11 +111,26 @@ export default function HomeScreen() {
           ))}
         </View>
 
+        {data.whatWeDo ? (
+          <WhatWeDo intro={data.whatWeDo} items={data.whatWeDo.items} twoColumns={twoColumns} />
+        ) : null}
+
+        {data.agentComparison ? (
+          <AgentComparison
+            intro={data.agentComparison}
+            chatbot={data.agentComparison.chatbot}
+            agent={data.agentComparison.agent}
+            twoColumns={twoColumns}
+          />
+        ) : null}
+
+        {data.process ? <HowWeWork intro={data.process} steps={data.process.steps} /> : null}
+
         {/* Services */}
         <View style={styles.section}>
-          <SectionTitle eyebrow="What we do" title="Our services" />
+          <SectionTitle eyebrow="Services" title="Our services" />
           <View style={styles.grid}>
-            {services.slice(0, 6).map((s) => (
+            {services.slice(0, 4).map((s) => (
               <Card
                 key={s.slug}
                 onPress={() => router.push(`/services/${s.slug}`)}
@@ -101,16 +144,20 @@ export default function HomeScreen() {
               </Card>
             ))}
           </View>
-          {services.length > 6 ? (
+          {services.length > 4 ? (
             <Button label="All services" variant="outline" onPress={() => router.navigate("/services")} />
           ) : null}
         </View>
+
+        {data.industries?.length ? <Industries items={data.industries} /> : null}
+
+        {data.caseStudies?.length ? <CaseStudies items={data.caseStudies} /> : null}
 
         {/* Latest posts */}
         {latestPosts.length > 0 ? (
           <View style={styles.section}>
             <SectionTitle eyebrow="Insights" title="Latest from the blog" />
-            {latestPosts.map((p) => (
+            {latestPosts.slice(0, 3).map((p) => (
               <Card
                 key={p.slug}
                 onPress={() => router.push(`/blog/${p.slug}`)}
@@ -127,6 +174,10 @@ export default function HomeScreen() {
             <Button label="View all articles" variant="outline" onPress={() => router.navigate("/blog")} />
           </View>
         ) : null}
+
+        {data.faqs?.length ? <Faqs items={data.faqs} /> : null}
+
+        <ContactBand whatsapp={site.whatsapp} />
 
         {/* Location */}
         <View style={styles.section}>
@@ -174,7 +225,21 @@ const styles = StyleSheet.create({
   brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xl },
   logo: { width: 36, height: 36, borderRadius: 8 },
   brand: { color: colors.white, fontSize: 17, fontWeight: "700" },
-  heroTitle: { color: colors.white, fontSize: 30, lineHeight: 36, fontWeight: "800" },
+  heroEyebrow: {
+    alignSelf: "flex-start",
+    color: "rgba(255,255,255,0.85)",
+    fontSize: 12,
+    fontWeight: "600",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    marginBottom: spacing.lg,
+    overflow: "hidden",
+  },
+  heroTitle: { color: colors.white, fontSize: 34, lineHeight: 40, fontWeight: "800" },
+  heroAccent: { color: colors.azure },
   heroText: { color: "rgba(255,255,255,0.75)", fontSize: 16, lineHeight: 24, marginTop: spacing.md },
   heroButtons: { gap: spacing.md, marginTop: spacing.xl },
   heroButton: { flexGrow: 1 },

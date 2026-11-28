@@ -1,21 +1,9 @@
 import Link from "next/link";
 import { Reveal } from "../animations";
+import { chatbotVsAgent } from "@/lib/home-content";
 
-const traditional = [
-  "Replies to messages",
-  "Follows fixed scripts",
-  "Cannot access your data",
-  "No actions taken",
-];
-
-const agent = [
-  "Understands intent",
-  "Retrieves information",
-  "Plans the steps",
-  "Uses tools",
-  "Executes actions",
-  "Verifies results",
-];
+const traditional = chatbotVsAgent.chatbot;
+const agent = chatbotVsAgent.agent;
 
 export function AgentsSection() {
   return (

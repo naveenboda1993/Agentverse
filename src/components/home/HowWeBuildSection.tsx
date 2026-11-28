@@ -1,32 +1,8 @@
 import { Reveal } from "../animations";
 import { SectionHeading } from "../ui";
+import { processSteps } from "@/lib/home-content";
 
-const steps = [
-  {
-    number: "01",
-    title: "Discover",
-    description:
-      "We map your workflows, find the highest-impact automation opportunities, and define success metrics.",
-  },
-  {
-    number: "02",
-    title: "Design",
-    description:
-      "We design the AI solution and its architecture — agents, tools, data, permissions, and human approval points.",
-  },
-  {
-    number: "03",
-    title: "Build & Test",
-    description:
-      "We build in small, reviewable increments with automated tests, evaluations, and security checks.",
-  },
-  {
-    number: "04",
-    title: "Deploy & Improve",
-    description:
-      "We launch carefully, monitor real performance, and continuously improve based on measured results.",
-  },
-];
+const steps = processSteps;
 
 export function HowWeBuildSection() {
   return (
