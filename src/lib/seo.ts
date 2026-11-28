@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { siteConfig } from "./site";
+import { siteConfig, stripBrand } from "./site";
 
 type SeoOptions = {
   title: string;
@@ -12,11 +12,13 @@ type SeoOptions = {
   images?: string[];
   noindex?: boolean;
   keywords?: string[];
+  /** Use the title as-is, without the " | AgentVerse" template (home page). */
+  absoluteTitle?: boolean;
 };
 
 export function buildMetadata(opts: SeoOptions): Metadata {
   const {
-    title,
+    title: rawTitle,
     description,
     path = "",
     canonicalUrl,
@@ -26,14 +28,16 @@ export function buildMetadata(opts: SeoOptions): Metadata {
     images,
     noindex = false,
     keywords,
+    absoluteTitle = false,
   } = opts;
+  const title = absoluteTitle ? rawTitle : stripBrand(rawTitle);
 
   const url = `${siteConfig.url}${path}`;
   const canonical = canonicalUrl || url;
   const image = images?.[0] ?? `${siteConfig.url}/og-default.png`;
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     keywords: keywords ?? siteConfig.keywords,
     alternates: { canonical },

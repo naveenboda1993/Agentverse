@@ -149,6 +149,7 @@ export const SETTING_KEYS = [
   "tagline",
   "contact_email",
   "contact_phone",
+  "whatsapp_number",
   "headquarters",
   "newsletter_blurb",
   "footer_about",

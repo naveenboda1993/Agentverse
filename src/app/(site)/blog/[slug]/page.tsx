@@ -10,7 +10,7 @@ import { Markdown } from "@/components/Markdown";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { SocialShare } from "@/components/blog/SocialShare";
 import { CtaSection } from "@/components/home/FaqSection";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, resolveAuthor } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +62,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const related = await getRelatedPosts(post);
   const headings = extractHeadings(post.content);
   const url = `${siteConfig.url}/blog/${slug}`;
+  const author = resolveAuthor(post.author);
 
   return (
     <>
@@ -71,7 +72,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           description: post.excerpt || post.title,
           path: `/blog/${slug}`,
           publishedTime: post.published_at ? new Date(post.published_at).toISOString() : undefined,
-          author: post.author,
+          author: author.name,
+          authorBio: author.bio,
+          authorUrl: author.url,
           image: post.featured_image,
         })}
       />
@@ -113,7 +116,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <span className="text-muted">·</span>
               <span className="text-muted">{post.reading_time} min read</span>
               <span className="text-muted">·</span>
-              <span className="text-muted">By {post.author}</span>
+              <span className="text-muted">By {author.name}</span>
             </div>
             <h1 className="mt-4 text-3xl font-bold leading-tight text-ink sm:text-4xl lg:text-[2.6rem]">
               {post.title}
@@ -146,6 +149,25 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                       #{tag}
                     </Link>
                   ))}
+                </div>
+              )}
+
+              {author.bio && (
+                <div className="mt-10 flex items-start gap-4 rounded-2xl border border-line bg-mist p-6">
+                  <span
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-deep text-lg font-semibold text-white"
+                    aria-hidden="true"
+                  >
+                    {author.name
+                      .split(/s+/)
+                      .map((w) => w[0])
+                      .slice(0, 2)
+                      .join("")}
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-ink">About {author.name}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">{author.bio}</p>
+                  </div>
                 </div>
               )}
 

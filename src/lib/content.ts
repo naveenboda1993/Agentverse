@@ -193,14 +193,25 @@ async function getLearnCategoriesUncached(): Promise<string[]> {
   return rows.map((r) => r.category);
 }
 
+// Seed case studies carry "Placeholder" markers until real, client-approved results replace them.
+// Never show those publicly, even if they were accidentally left as "published".
+const PLACEHOLDER_MARKER = /placeholder|to be verified|verify before publishing/i;
+
+function isPlaceholderCaseStudy(cs: CaseStudy): boolean {
+  return [cs.title, cs.summary, cs.challenge, cs.solution, cs.results].some(
+    (text) => !!text && PLACEHOLDER_MARKER.test(text)
+  );
+}
+
 async function getPublishedCaseStudiesUncached(): Promise<CaseStudy[]> {
-  return query<CaseStudy>(
+  const rows = await query<CaseStudy>(
     `SELECT cs.*, seo.seo_title, seo.meta_description, seo.canonical_url, seo.og_image
      FROM case_studies cs
      LEFT JOIN seo_metadata seo ON seo.entity_type = 'case_study' AND seo.entity_id = cs.id
      WHERE cs.status = 'published'
      ORDER BY cs.published_at DESC`
   );
+  return rows.filter((cs) => !isPlaceholderCaseStudy(cs));
 }
 
 async function getCaseStudyBySlugUncached(slug: string): Promise<CaseStudy | null> {

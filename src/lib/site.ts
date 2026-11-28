@@ -20,10 +20,30 @@ export const siteConfig = {
     "Web Applications",
     "Mobile Applications",
     "SaaS Products",
+    "AI company in Hyderabad",
+    "AI agent development company Hyderabad",
+    "AI chatbot development India",
+    "WhatsApp chatbot development",
+    "Business process automation n8n",
+    "Web development company Hyderabad",
+    "Mobile app development company Hyderabad",
   ] as string[],
-  address: "India",
+  address: "Hyderabad, Telangana, India",
+  location: {
+    city: "Hyderabad",
+    region: "Telangana",
+    postalCode: "500100",
+    country: "IN",
+    countryName: "India",
+  },
+  // Home page title (≤ 60 chars). Used as an absolute title, without the brand template.
+  homeTitle: "AI Agent & Automation Company in Hyderabad | AgentVerse",
+  homeDescription:
+    "AgentVerse is an AI agent, chatbot and business automation company in Hyderabad, India. We also build web and mobile apps. Book a free consultation.",
+  // Bump when the static marketing pages (home, about, contact, ...) change, so sitemap lastmod stays truthful.
+  staticPagesUpdatedAt: "2026-11-28",
   social: {
-    linkedin: "https://www.linkedin.com/company/agentverse-technologies",
+    linkedin: "https://www.linkedin.com/company/agentverse-ai",
     twitter: "https://x.com/agentverseai",
     facebook: "https://www.facebook.com/agentverseai",
   },
@@ -119,3 +139,80 @@ export const ctas = {
   build: "Build Your AI Solution",
   discuss: "Discuss Your Project",
 } as const;
+
+/**
+ * Buyer-keyword SEO copy per service slug. Overrides the DB title/H1 so service pages target
+ * real searches ("AI agent development company") instead of one-word labels.
+ * A seo_title / meta_description set in the CMS (seo_metadata table) still wins.
+ */
+export const serviceSeo: Record<string, { title: string; h1: string; description: string }> = {
+  "ai-agents": {
+    title: "AI Agent Development Company in Hyderabad",
+    h1: "AI Agent Development Services",
+    description:
+      "AI agent development company in Hyderabad. We build AI agents that handle leads, support and operations for businesses in India. Book a free consultation.",
+  },
+  "ai-assistants": {
+    title: "AI Chatbot & WhatsApp Bot Development in India",
+    h1: "AI Chatbot & Assistant Development",
+    description:
+      "Custom AI chatbots and WhatsApp bots for support, sales and lead capture, built in Hyderabad for businesses across India. Book a free consultation today.",
+  },
+  "generative-ai": {
+    title: "Generative AI Development Company in Hyderabad",
+    h1: "Generative AI & LLM App Development",
+    description:
+      "Generative AI and LLM app development in Hyderabad: RAG search, document AI and content tools built for production use. Book a free consultation today.",
+  },
+  "business-automation": {
+    title: "Business Process Automation Services | n8n & AI",
+    h1: "Business Process Automation with AI",
+    description:
+      "Business process automation with n8n and AI. We automate lead follow-up, CRM, email and documents for Indian SMEs from Hyderabad. Book a free consultation.",
+  },
+  "ai-integration": {
+    title: "AI Integration Services in Hyderabad, India",
+    h1: "AI Integration Services",
+    description:
+      "Add AI to your CRM, ERP, website and internal tools safely. AI integration services from AgentVerse in Hyderabad, India. Book a free consultation today.",
+  },
+  "software-development": {
+    title: "Custom Software & SaaS Development in Hyderabad",
+    h1: "Custom Software Development",
+    description:
+      "Custom software and SaaS development company in Hyderabad. We design, build and maintain web platforms with AI built in. Book a free consultation today.",
+  },
+  "web-development": {
+    title: "Web Development Company in Hyderabad",
+    h1: "Website & Web App Development",
+    description:
+      "Web development company in Hyderabad building fast, SEO-ready websites, e-commerce stores and web apps for businesses in India. Book a free consultation.",
+  },
+  "mobile-development": {
+    title: "Mobile App Development Company in Hyderabad",
+    h1: "iOS & Android App Development",
+    description:
+      "Mobile app development company in Hyderabad. We build iOS and Android apps with AI features for startups and SMEs across India. Book a free consultation.",
+  },
+};
+
+/** Removes a trailing " | AgentVerse…" so the title template doesn't repeat the brand. */
+export function stripBrand(title: string): string {
+  return title.replace(/\s*[|\-–—]\s*AgentVerse(\s+Technologies)?\s*$/i, "").trim();
+}
+
+/**
+ * Public author profiles, keyed by the CMS user name (lower-case). Adds a real display
+ * name and bio for blog posts and BlogPosting schema without touching the users table.
+ */
+export const authorProfiles: Record<string, { name: string; bio: string; url?: string }> = {
+  "agentverse admin": {
+    name: "Naveen Kumar Boda",
+    bio: "Founder of AgentVerse Technologies, with 11+ years in enterprise software. Builds AI agents, business automation and web platforms for companies across India.",
+  },
+};
+
+export function resolveAuthor(raw?: string | null): { name: string; bio: string; url?: string } {
+  const key = (raw || "").trim().toLowerCase();
+  return authorProfiles[key] ?? { name: raw?.trim() || "AgentVerse Team", bio: "" };
+}

@@ -7,9 +7,9 @@ import { Reveal } from "@/components/animations";
 import { CtaSection } from "@/components/home/FaqSection";
 
 export const metadata: Metadata = buildMetadata({
-  title: "About AgentVerse Technologies",
+  title: "About Us — AI & Software Company in Hyderabad",
   description:
-    "AgentVerse Technologies is an AI-first software company building AI Agents, AI Assistants, business automation, and custom software for companies that want to grow with AI.",
+    "AgentVerse Technologies is an AI-first software company in Hyderabad building AI agents, chatbots, business automation and custom software. Talk to us today.",
   path: "/about",
 });
 
@@ -56,7 +56,8 @@ export default function AboutPage() {
           <p className="mt-4 max-w-2xl text-lg text-muted">
             AgentVerse Technologies is an AI and software solutions company. We help businesses
             automate work, improve productivity, and grow faster with AI Agents, AI Assistants, and
-            custom software.
+            custom software. We are based in Hyderabad, Telangana, and serve clients across India
+            and worldwide.
           </p>
         </div>
       </section>
