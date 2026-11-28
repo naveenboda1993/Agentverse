@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Mobile and desktop apps have their own tooling.
+    "apps/**",
   ]),
 ]);
 

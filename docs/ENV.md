@@ -23,6 +23,10 @@ Copy `.env.example` → `.env.local` and fill in real values. Never commit `.env
 | `ADMIN_INITIAL_PASSWORD` | *(empty)* | Password set for the seeded admin right after `seed.sql` runs (min 12 chars). If empty **in production**, a random password is generated and shown once in the `/setup` output. In development the public default `Agentverse@2026` is kept, but any login with it is forced to change it before using the CMS. |
 | `AUTH_SESSION_HOURS` | `24` | Admin session lifetime in hours. |
 | `STUDENT_SESSION_DAYS` | `30` | Learner (LMS) session lifetime in days. |
+| `API_JWT_SECRET` | falls back to `AUTH_SECRET` | Signs mobile/desktop app access tokens (`/api/v1`). Changing it signs out app access tokens; refresh tokens keep working. |
+| `API_ACCESS_TOKEN_MINUTES` | `15` | App access token lifetime. |
+| `API_REFRESH_TOKEN_DAYS` | `30` | App refresh token lifetime (rotates on every refresh). |
+| `API_ALLOWED_ORIGINS` | `app://agentverse` | Comma-separated origins allowed to call `/api/v1` cross-origin (the Electron app). Mobile apps don't need an entry. |
 | `SETUP_SECRET` | *(empty)* | Shared secret for `/setup` **before** the DB is seeded (sent as `x-setup-secret`). **Required in production** — without it bootstrap is locked. Also accepted when the seed check fails (DB unreachable) so you can diagnose; never grants access once seeded — then only an admin login works. |
 | `ENABLE_SETUP_QUERY` | `false` | Enables the raw "Run a query" SQL box on `/setup` in production (admins only). Always on in development. |
 | `UPLOAD_DIR` | `./storage/uploads` | Writable folder for media + resumes (outside `public/`, served by route handlers). Use an absolute path that survives redeploys. Files in the old `public/uploads` are still found. |
