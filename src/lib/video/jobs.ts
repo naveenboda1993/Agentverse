@@ -16,7 +16,11 @@ import { generateOnSpace, type SpaceInput } from "./space";
 
 export const videoRequestSchema = z.object({
   prompt: z.string().trim().min(5, "Prompt is too short").max(1000, "Prompt is too long"),
-  duration: z.coerce.number().int().refine((n) => [15, 30, 60].includes(n)).default(30),
+  duration: z.coerce
+    .number()
+    .int()
+    .refine((n) => [2, 3, 5, 15, 30, 60].includes(n), { message: "Choose a length of 2, 3 or 5 seconds" })
+    .default(2),
   ratio: z.enum(["9:16", "16:9", "1:1"]).default("9:16"),
   style: z.enum(["cinematic", "realistic", "animated", "product"]).default("cinematic"),
   voice: z.enum(["none", "en", "hi", "te"]).default("none"),
@@ -49,7 +53,12 @@ const STYLE_HINT: Record<VideoRequest["style"], string> = {
   product: "clean studio product shot, commercial advertising style, sharp focus",
 };
 
-function clipLength(): SpaceInput["length"] {
+function clipLength(duration?: number): SpaceInput["length"] {
+  // The Space renders single clips of 2, 3 or 5 seconds. Longer choices (15/30/60)
+  // need multi-shot stitching; until then they fall back to VIDEO_CLIP_LENGTH.
+  if (duration === 2) return "2 seconds";
+  if (duration === 3) return "3 seconds";
+  if (duration === 5) return "5 seconds";
   const v = process.env.VIDEO_CLIP_LENGTH;
   return v === "3 seconds" || v === "5 seconds" ? v : "2 seconds";
 }
@@ -128,7 +137,7 @@ async function runJob(id: string) {
     const { video, seed } = await generateOnSpace({
       prompt: `${row.prompt.trim()}. ${STYLE_HINT[settings.style]}`,
       aspect: ASPECT[settings.ratio],
-      length: clipLength(),
+      length: clipLength(settings.duration),
       steps: clipSteps(),
     });
 
