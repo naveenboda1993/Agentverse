@@ -11,7 +11,7 @@ export function OPTIONS(request: Request) {
   return preflight(request);
 }
 
-/** POST /api/video/jobs  { prompt, duration, ratio, style, voice } -> { jobId } */
+/** POST /api/video/jobs  { prompt, duration, ratio, style, voice, title?, subtitle? } -> { jobId } */
 export async function POST(request: Request) {
   const headers = corsHeaders(request);
   if (!isAllowedOrigin(request)) {
@@ -27,11 +27,15 @@ export async function POST(request: Request) {
     );
   }
 
-  if (queueSize() >= MAX_QUEUE) {
-    return NextResponse.json(
-      { error: "We're busy right now. Please try again in a few minutes." },
-      { status: 503, headers }
-    );
+  try {
+    if ((await queueSize()) >= MAX_QUEUE) {
+      return NextResponse.json(
+        { error: "We're busy right now. Please try again in a few minutes." },
+        { status: 503, headers }
+      );
+    }
+  } catch (err) {
+    console.error("[video] queue size check failed:", err);
   }
 
   let body: unknown;
