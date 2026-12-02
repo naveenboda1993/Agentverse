@@ -1,14 +1,30 @@
 import path from "path";
 import { stat, open } from "fs/promises";
+import { queryOne } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
 import { SAFE_VIDEO_NAME, videoRoot } from "@/lib/video/jobs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** GET /api/video/files/<uuid>.mp4 — streams a finished video (supports Range for seeking/Safari). */
+/**
+ * GET /api/video/files/<uuid>.mp4 — streams a finished video (supports Range for seeking/Safari).
+ * Private: only the job's owner or an admin (AgentVerse session cookie). ?download=1 saves the file.
+ */
 export async function GET(request: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   if (!SAFE_VIDEO_NAME.test(name)) return new Response("Not found", { status: 404 });
+
+  const user = await getSessionUser();
+  if (!user) return new Response("Please sign in", { status: 401 });
+  const owner = await queryOne<{ user_id: number | null }>(
+    "SELECT user_id FROM video_jobs WHERE video_file = ? LIMIT 1",
+    [name]
+  );
+  if (!owner || (owner.user_id !== user.id && user.role !== "admin")) {
+    return new Response("Not found", { status: 404 });
+  }
+  const download = new URL(request.url).searchParams.get("download") === "1";
 
   const full = path.join(videoRoot(), name);
   let size: number;
@@ -21,8 +37,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ name
   const base: Record<string, string> = {
     "Content-Type": "video/mp4",
     "Accept-Ranges": "bytes",
-    "Cache-Control": "public, max-age=86400",
-    "Content-Disposition": `inline; filename="agentverse-${name}"`,
+    "Cache-Control": "private, max-age=3600",
+    "Content-Disposition": `${download ? "attachment" : "inline"}; filename="agentverse-${name}"`,
   };
 
   let start = 0;

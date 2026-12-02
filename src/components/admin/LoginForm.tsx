@@ -25,6 +25,11 @@ export function LoginForm() {
         setError(data.error || "Login failed");
         return;
       }
+      if (data.user?.role === "video" && !data.mustChangePassword) {
+        // Video creators have no CMS access: send them to the video studio
+        window.location.href = process.env.NEXT_PUBLIC_VIDEO_APP_URL || "https://video.agentverseai.in";
+        return;
+      }
       router.push("/admin");
       router.refresh();
     } catch {

@@ -13,11 +13,11 @@ export type UserRow = {
   last_login_at: string | null;
 };
 
-const ROLES = ["admin", "editor", "author", "viewer"];
+const ROLES = ["admin", "editor", "author", "viewer", "video"];
 
 export function UsersTable({ users, currentUser }: { users: UserRow[]; currentUser: SessionUser }) {
   const router = useRouter();
-  const [form, setForm] = useState({ name: "", email: "", role: "author" });
+  const [form, setForm] = useState({ name: "", email: "", role: "author", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -38,7 +38,7 @@ export function UsersTable({ users, currentUser }: { users: UserRow[]; currentUs
       setError(data.error || "Could not create user");
       return;
     }
-    setForm({ name: "", email: "", role: "author" });
+    setForm({ name: "", email: "", role: "author", password: "" });
     router.refresh();
   }
 
@@ -63,7 +63,7 @@ export function UsersTable({ users, currentUser }: { users: UserRow[]; currentUs
       {isAdmin && (
         <form onSubmit={createUser} className="card mb-6 p-5">
           <h2 className="mb-4 text-base font-semibold text-ink">Add user</h2>
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-5">
             <input
               className="input"
               placeholder="Full name"
@@ -77,6 +77,15 @@ export function UsersTable({ users, currentUser }: { users: UserRow[]; currentUs
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               required
+            />
+            <input
+              className="input"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Password (min 8)"
+              minLength={8}
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
             />
             <select
               className="select"
@@ -94,7 +103,9 @@ export function UsersTable({ users, currentUser }: { users: UserRow[]; currentUs
             </button>
           </div>
           <p className="mt-2 text-xs text-muted">
-            New users are created with the default password changeme123. Ask them to update it.
+            Set a password (8+ characters) and share it with the user. If left empty, the default
+            password changeme123 is used. Role <strong>video</strong> = can only use
+            video.agentverseai.in (no admin panel).
           </p>
           {error && <p className="mt-3 text-sm font-medium text-red-600">{error}</p>}
         </form>

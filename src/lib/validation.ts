@@ -175,5 +175,5 @@ export const createUserSchema = z.object({
     .optional()
     .or(z.literal("")),
   name: z.string().trim().min(2).max(120),
-  role: z.enum(["admin", "editor", "author", "viewer"]),
+  role: z.enum(["admin", "editor", "author", "viewer", "video"]),
 });

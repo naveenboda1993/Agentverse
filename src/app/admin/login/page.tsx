@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getSessionUser, CMS_ROLES } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/LoginForm";
+import { videoAppUrl } from "@/lib/video/session";
 
 export const metadata: Metadata = {
   title: "Admin Login",
@@ -13,6 +14,8 @@ export default async function AdminLoginPage() {
   // Only CMS roles are bounced into /admin; a "viewer" would otherwise loop
   // between /admin and /admin/login.
   if (user && (CMS_ROLES as readonly string[]).includes(user.role)) redirect("/admin");
+  // Video creators sign in here too, then work on the video studio subdomain.
+  if (user && user.role === "video" && !user.mustChangePassword) redirect(videoAppUrl());
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-mist px-5 py-16">

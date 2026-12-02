@@ -1,18 +1,18 @@
 import path from "path";
 import { mkdir, writeFile } from "fs/promises";
 import { z } from "zod";
-import { execute, queryOne } from "@/lib/db";
+import { execute, query, queryOne } from "@/lib/db";
 import { generateOnSpace, type SpaceInput } from "./space";
+import { VIDEO_PROVIDERS, isWorkerProvider, type VideoProviderId } from "./providers";
 
 /**
- * Text-to-video jobs. Rendering takes minutes, so POST returns a job id at once
- * and the browser polls GET /api/video/jobs/<id>.
+ * Text-to-video jobs.
  *
- * Two modes (env VIDEO_MODE):
- *   inline (default) — this Node process renders via the Hugging Face Space,
- *                      one job at a time.
- *   worker           — jobs stay queued; an external render worker (Kaggle,
- *                      laptop, RunPod…) claims them through /api/video/worker/*.
+ * Flow:  user submits  -> 'pending'  (waits for an admin)
+ *        admin assigns -> 'queued' with a provider
+ *            huggingface: this server renders it (in-process queue, one at a time)
+ *            kaggle / other workers: an external worker claims it via /api/video/worker/*
+ *        -> 'running' -> 'done' (user sees it in My Videos) or 'failed'
  */
 
 export const videoRequestSchema = z.object({
@@ -20,32 +20,37 @@ export const videoRequestSchema = z.object({
   duration: z.coerce
     .number()
     .int()
-    .refine((n) => [2, 3, 5, 15, 30, 60].includes(n), { message: "Choose a length of 2, 3 or 5 seconds" })
+    .refine((n) => [2, 3, 5].includes(n), { message: "Choose a length of 2, 3 or 5 seconds" })
     .default(2),
   ratio: z.enum(["9:16", "16:9", "1:1"]).default("9:16"),
   style: z.enum(["cinematic", "realistic", "animated", "product"]).default("cinematic"),
   voice: z.enum(["none", "en", "hi", "te"]).default("none"),
-  // Optional on-screen text (Telugu or English), burned in by the worker
+  // Optional on-screen text (Telugu or English), burned in by the renderer
   title: z.string().trim().max(120).optional().default(""),
   subtitle: z.string().trim().max(160).optional().default(""),
 });
 export type VideoRequest = z.infer<typeof videoRequestSchema>;
 
+export type JobStatus = "pending" | "queued" | "running" | "done" | "failed";
+
 export type JobRow = {
   id: string;
-  status: "queued" | "running" | "done" | "failed";
+  user_id: number | null;
+  prompt: string;
+  status: JobStatus;
+  provider: string | null;
   step: string;
   message: string | null;
   video_file: string | null;
   seed: number | null;
+  seen_at: Date | null;
   created_at: Date;
   updated_at: Date;
 };
 
-export const MAX_QUEUE = 10;
-
-export function videoMode(): "inline" | "worker" {
-  return process.env.VIDEO_MODE === "worker" ? "worker" : "inline";
+/** Max unfinished jobs (pending + queued + running) one user may have. */
+export function maxOpenJobsPerUser(): number {
+  return Number(process.env.VIDEO_MAX_OPEN_JOBS || 5) || 5;
 }
 
 /** Minutes a running job may go without an update before it counts as interrupted. */
@@ -53,7 +58,7 @@ function runningStaleMinutes(): number {
   return Number(process.env.VIDEO_RUNNING_STALE_MINUTES || 30) || 30;
 }
 
-/** Hours a queued job may wait for a worker (worker mode) before it is given up. */
+/** Hours a queued job may wait for its worker before it is given up. */
 function queuedTtlHours(): number {
   return Number(process.env.VIDEO_QUEUE_TTL_HOURS || 24) || 24;
 }
@@ -77,13 +82,9 @@ export function fullPrompt(prompt: string, style: VideoRequest["style"]): string
 }
 
 function clipLength(duration?: number): SpaceInput["length"] {
-  // The Space renders single clips of 2, 3 or 5 seconds. Longer choices (15/30/60)
-  // need multi-shot stitching; until then they fall back to VIDEO_CLIP_LENGTH.
-  if (duration === 2) return "2 seconds";
   if (duration === 3) return "3 seconds";
   if (duration === 5) return "5 seconds";
-  const v = process.env.VIDEO_CLIP_LENGTH;
-  return v === "3 seconds" || v === "5 seconds" ? v : "2 seconds";
+  return "2 seconds";
 }
 
 function clipSteps(): number {
@@ -109,47 +110,8 @@ export async function saveVideoFile(id: string, video: Buffer): Promise<string> 
   return name;
 }
 
-// ---- in-process queue (inline mode; kept on globalThis so dev hot-reload doesn't duplicate it) ----
-type QueueState = { ids: string[]; running: boolean };
-const g = globalThis as unknown as { __videoQueue?: QueueState };
-const queue: QueueState = (g.__videoQueue ??= { ids: [], running: false });
-
-export async function queueSize(): Promise<number> {
-  if (videoMode() === "worker") {
-    const row = await queryOne<{ n: number }>(
-      "SELECT COUNT(*) AS n FROM video_jobs WHERE status IN ('queued','running')"
-    );
-    return Number(row?.n || 0);
-  }
-  return queue.ids.length + (queue.running ? 1 : 0);
-}
-
-export async function createJob(req: VideoRequest, ip: string): Promise<string> {
-  const id = crypto.randomUUID();
-  const waiting = videoMode() === "worker" ? "Waiting for a render worker…" : "Waiting in queue…";
-  await execute(
-    `INSERT INTO video_jobs (id, prompt, settings, status, step, message, ip_address)
-     VALUES (?, ?, ?, 'queued', 'render', ?, ?)`,
-    [id, req.prompt, JSON.stringify(req), waiting, ip]
-  );
-  if (videoMode() === "inline") {
-    queue.ids.push(id);
-    void drain();
-  }
-  return id;
-}
-
-async function drain() {
-  if (queue.running) return;
-  queue.running = true;
-  try {
-    while (queue.ids.length) {
-      const id = queue.ids.shift()!;
-      await runJob(id);
-    }
-  } finally {
-    queue.running = false;
-  }
+export function parseSettings(raw: string | VideoRequest): VideoRequest {
+  return typeof raw === "string" ? (JSON.parse(raw) as VideoRequest) : raw;
 }
 
 export async function setJob(id: string, fields: Partial<Record<string, string | number | null>>) {
@@ -161,23 +123,126 @@ export async function setJob(id: string, fields: Partial<Record<string, string |
   );
 }
 
-export function parseSettings(raw: string | VideoRequest): VideoRequest {
-  return typeof raw === "string" ? (JSON.parse(raw) as VideoRequest) : raw;
+// ---------------------------------------------------------------- user side
+export async function openJobsForUser(userId: number): Promise<number> {
+  const row = await queryOne<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM video_jobs WHERE user_id = ? AND status IN ('pending','queued','running')",
+    [userId]
+  );
+  return Number(row?.n || 0);
 }
 
-async function runJob(id: string) {
+export async function createJob(req: VideoRequest, userId: number, ip: string): Promise<string> {
+  const id = crypto.randomUUID();
+  await execute(
+    `INSERT INTO video_jobs (id, user_id, prompt, settings, status, step, message, ip_address)
+     VALUES (?, ?, ?, ?, 'pending', 'script', 'Waiting for approval…', ?)`,
+    [id, userId, req.prompt, JSON.stringify(req), ip]
+  );
+  return id;
+}
+
+export async function listJobsForUser(userId: number, limit = 50): Promise<JobRow[]> {
+  const rows = await query<JobRow>(
+    `SELECT id, user_id, prompt, status, provider, step, message, video_file, seed, seen_at, created_at, updated_at
+       FROM video_jobs WHERE user_id = ? ORDER BY created_at DESC LIMIT ${Math.min(200, Math.max(1, limit))}`,
+    [userId]
+  );
+  return Promise.all(rows.map(checkStale));
+}
+
+export async function markDoneSeen(userId: number): Promise<number> {
+  const res = await execute(
+    "UPDATE video_jobs SET seen_at = NOW() WHERE user_id = ? AND status = 'done' AND seen_at IS NULL",
+    [userId]
+  );
+  return res.affectedRows;
+}
+
+// ---------------------------------------------------------------- admin side
+export type AdminJobRow = JobRow & {
+  settings: string | VideoRequest;
+  user_name: string | null;
+  user_email: string | null;
+  worker_name: string | null;
+  error: string | null;
+  assigned_at: Date | null;
+};
+
+export async function listJobsForAdmin(status?: string, limit = 200): Promise<AdminJobRow[]> {
+  const where = status && status !== "all" ? "WHERE j.status = ?" : "";
+  const rows = await query<AdminJobRow>(
+    `SELECT j.id, j.user_id, j.prompt, j.settings, j.status, j.provider, j.step, j.message, j.video_file, j.seed,
+            j.seen_at, j.created_at, j.updated_at, j.worker_name, j.error, j.assigned_at,
+            u.name AS user_name, u.email AS user_email
+       FROM video_jobs j LEFT JOIN users u ON u.id = j.user_id
+       ${where}
+      ORDER BY FIELD(j.status, 'pending', 'queued', 'running', 'failed', 'done'), j.created_at DESC
+      LIMIT ${Math.min(500, Math.max(1, limit))}`,
+    where ? [status!] : []
+  );
+  return Promise.all(rows.map((r) => checkStale(r) as Promise<AdminJobRow>));
+}
+
+/** Admin picks a provider. Allowed for pending or failed jobs (failed = retry). */
+export async function assignJob(id: string, provider: VideoProviderId, adminId: number): Promise<boolean> {
+  const worker = isWorkerProvider(provider);
+  const label = VIDEO_PROVIDERS.find((p) => p.id === provider)?.label ?? provider;
+  const res = await execute(
+    `UPDATE video_jobs
+        SET status = 'queued', provider = ?, step = 'render', error = NULL,
+            message = ?, claim_token = NULL, worker_name = NULL, claimed_at = NULL,
+            video_file = NULL, seen_at = NULL, assigned_by = ?, assigned_at = NOW()
+      WHERE id = ? AND status IN ('pending', 'failed')`,
+    [provider, worker ? `Queued for ${label}…` : "Queued for rendering…", adminId, id]
+  );
+  if (!res.affectedRows) return false;
+  if (!worker) enqueueInline(id);
+  return true;
+}
+
+export async function cancelJob(id: string, reason?: string): Promise<boolean> {
+  const res = await execute(
+    `UPDATE video_jobs SET status = 'failed', message = ?, claim_token = NULL
+      WHERE id = ? AND status IN ('pending', 'queued')`,
+    [reason?.trim() ? reason.trim().slice(0, 250) : "Cancelled by admin.", id]
+  );
+  return res.affectedRows > 0;
+}
+
+// ---------------------------------------------------------------- inline (Hugging Face) queue
+type QueueState = { ids: string[]; running: boolean };
+const g = globalThis as unknown as { __videoQueue?: QueueState };
+const queue: QueueState = (g.__videoQueue ??= { ids: [], running: false });
+
+function enqueueInline(id: string) {
+  if (!queue.ids.includes(id)) queue.ids.push(id);
+  void drain();
+}
+
+async function drain() {
+  if (queue.running) return;
+  queue.running = true;
   try {
-    const row = await queryOne<{ prompt: string; settings: string | VideoRequest }>(
-      "SELECT prompt, settings FROM video_jobs WHERE id = ?",
+    while (queue.ids.length) {
+      const id = queue.ids.shift()!;
+      await runInline(id);
+    }
+  } finally {
+    queue.running = false;
+  }
+}
+
+async function runInline(id: string) {
+  try {
+    const row = await queryOne<{ prompt: string; settings: string | VideoRequest; status: string }>(
+      "SELECT prompt, settings, status FROM video_jobs WHERE id = ?",
       [id]
     );
-    if (!row) return;
+    if (!row || row.status !== "queued") return; // cancelled meanwhile
     const settings = parseSettings(row.settings);
 
-    // Phase 1 (test): one clip straight from the prompt. The script / shot-planning,
-    // QA and audio agents from the project plan plug in here later.
     await setJob(id, { status: "running", step: "render", message: "Generating your video on GPU…" });
-
     const { video, seed } = await generateOnSpace({
       prompt: fullPrompt(row.prompt, settings.style),
       aspect: ASPECT[settings.ratio],
@@ -202,28 +267,49 @@ async function runJob(id: string) {
   }
 }
 
-export async function getJob(id: string): Promise<JobRow | null> {
-  const job = await queryOne<JobRow>(
-    "SELECT id, status, step, message, video_file, seed, created_at, updated_at FROM video_jobs WHERE id = ?",
-    [id]
-  );
-  if (!job) return null;
-
+// ---------------------------------------------------------------- reads
+/** Marks jobs whose renderer went silent as failed (pending jobs never expire). */
+async function checkStale<T extends JobRow>(job: T): Promise<T> {
   const ageMin = (Date.now() - new Date(job.updated_at).getTime()) / 60000;
-  const inThisProcess = queue.ids.includes(id) || queue.running;
+  const inline = job.provider !== null && !isWorkerProvider(job.provider);
+  const inThisProcess = queue.ids.includes(job.id) || (inline && queue.running);
 
-  // A running job whose worker stopped sending updates
   if (job.status === "running" && ageMin > runningStaleMinutes() && !inThisProcess) {
     const message = "This job was interrupted. Please try again.";
-    await setJob(id, { status: "failed", message });
+    await setJob(job.id, { status: "failed", message });
     return { ...job, status: "failed", message };
   }
-  // A queued job nobody picked up (inline: lost on restart; worker: no worker for too long)
-  const queuedLimitMin = videoMode() === "worker" ? queuedTtlHours() * 60 : runningStaleMinutes();
-  if (job.status === "queued" && ageMin > queuedLimitMin && !inThisProcess) {
-    const message = "No render worker was available. Please try again later.";
-    await setJob(id, { status: "failed", message });
-    return { ...job, status: "failed", message };
+  if (job.status === "queued" && !inThisProcess) {
+    const limit = inline ? runningStaleMinutes() : queuedTtlHours() * 60;
+    if (ageMin > limit) {
+      const message = "No renderer picked up this job. Please try again later.";
+      await setJob(job.id, { status: "failed", message });
+      return { ...job, status: "failed", message };
+    }
   }
   return job;
+}
+
+export async function getJob(id: string): Promise<JobRow | null> {
+  const job = await queryOne<JobRow>(
+    `SELECT id, user_id, prompt, status, provider, step, message, video_file, seed, seen_at, created_at, updated_at
+       FROM video_jobs WHERE id = ?`,
+    [id]
+  );
+  return job ? checkStale(job) : null;
+}
+
+/** Shape sent to the video site. */
+export function publicJob(job: JobRow, site: string) {
+  return {
+    id: job.id,
+    prompt: job.prompt,
+    status: job.status,
+    step: job.step,
+    message: job.message,
+    createdAt: job.created_at,
+    updatedAt: job.updated_at,
+    isNew: job.status === "done" && !job.seen_at,
+    videoUrl: job.status === "done" && job.video_file ? `${site}/api/video/files/${job.video_file}` : null,
+  };
 }

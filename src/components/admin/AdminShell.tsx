@@ -39,6 +39,7 @@ const NAV = [
       { href: "/admin/leads", label: "Contact Leads", icon: "✉" },
       { href: "/admin/apps", label: "Mobile & Desktop Apps", icon: "▯" },
       { href: "/admin/applications", label: "Applications", icon: "◷" },
+      { href: "/admin/video-jobs", label: "Video Jobs", icon: "▶" },
       { href: "/admin/users", label: "Users", icon: "☺" },
       { href: "/admin/audit", label: "Audit Log", icon: "≡" },
     ],
