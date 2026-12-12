@@ -7,6 +7,7 @@ const ChatWidget = dynamic(
   { ssr: false }
 );
 
-export function ChatWidgetWrapper() {
-  return <ChatWidget />;
+/** `whatsapp`: digits-only WhatsApp number from site settings; shows a "Chat on WhatsApp" link. */
+export function ChatWidgetWrapper({ whatsapp }: { whatsapp?: string }) {
+  return <ChatWidget whatsapp={whatsapp} />;
 }
