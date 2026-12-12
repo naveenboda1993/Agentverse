@@ -37,8 +37,12 @@ Copy `.env.example` → `.env.local` and fill in real values. Never commit `.env
 | `NEXT_PUBLIC_GA_ID` | *(empty)* | Google Analytics 4 Measurement ID → injects gtag. |
 | `NEXT_PUBLIC_CLARITY_ID` | *(empty)* | Microsoft Clarity ID → injects Clarity script. |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | *(empty)* | Plausible analytics domain → injects Plausible script. |
+| `OPENROUTER_API_KEY` | *(empty)* | **Server-side only.** When set, the website chatbot calls [OpenRouter](https://openrouter.ai) directly and adds live CMS content (services, industries, courses, FAQs, contact settings) to the system prompt. n8n then becomes an optional fallback. Replies follow the visitor's language (English, Hindi, Telugu, Hinglish, Tenglish). |
+| `OPENROUTER_MODEL` | `anthropic/claude-haiku-5.5` | OpenRouter model id (see openrouter.ai/models). |
+| `OPENROUTER_FALLBACK_MODELS` | `qwen/qwen3.8-flash` | Comma-separated models OpenRouter tries if the main one fails. Set to an empty value for none. |
+| `OPENROUTER_MAX_TOKENS` | `700` | Maximum reply length in tokens. |
 | `N8N_CHAT_WEBHOOK_URL` | *(empty)* | **Server-side only.** n8n webhook URL(s) for the chatbot; the browser only talks to `/api/chat`. Single URL or comma-separated list for failover. n8n must answer `{ "output": "..." }`. (The old `NEXT_PUBLIC_N8N_CHAT_WEBHOOK_URL` is still read server-side for compatibility — rename it so the URL is no longer shipped to browsers.) |
-| `N8N_CHAT_SYSTEM_PROMPT` | *(built-in)* | System prompt added by the server to every request (`systemPrompt` in the payload). Visitors cannot see or change it. |
+| `N8N_CHAT_SYSTEM_PROMPT` | *(built-in)* | System prompt added by the server to every request (`systemPrompt` in the payload; also the base prompt for OpenRouter). Visitors cannot see or change it. |
 | `N8N_CHAT_SECRET` | *(empty)* | Optional; sent as `x-agentverse-secret` header so the n8n webhook can reject other callers (enable Header Auth on the Webhook node). |
 | `SMTP_HOST` | *(empty)* | SMTP server for email notifications. When empty, submissions are only stored in MySQL. |
 | `SMTP_PORT` | `587` | SMTP port. |

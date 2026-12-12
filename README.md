@@ -52,7 +52,7 @@ Admin login after seeding: `admin@agentverseai.in` at `/admin/login`.
 | Company    | `/about`, `/case-studies`, `/faq`, `/careers`, `/contact`     |
 | Legal      | `/privacy-policy`, `/terms`                                   |
 | SEO        | `/sitemap.xml`, `/robots.txt`                                 |
-| Chatbot    | `/unsubscribe`, floating widget on all pages (→ `/api/chat` → n8n) |
+| Chatbot    | `/unsubscribe`, floating widget on all pages (→ `/api/chat` → OpenRouter, or n8n) |
 | Admin CMS  | `/admin` + `/admin/login`                                     |
 | Setup      | `/setup` (first-run DB deploy: schema + seed)                 |
 
@@ -99,4 +99,4 @@ See the [`docs/`](docs/) folder:
 
 ## Tech stack
 
-Next.js 16 · React 19 · TypeScript (strict) · Tailwind CSS v4 · anime.js 4 · mysql2 · bcryptjs · zod · jose (JWT) · react-markdown · remark-gfm · n8n chatbot integration · Expo (mobile) · Electron (desktop)
+Next.js 16 · React 19 · TypeScript (strict) · Tailwind CSS v4 · anime.js 4 · mysql2 · bcryptjs · zod · jose (JWT) · react-markdown · remark-gfm · OpenRouter / n8n chatbot · Expo (mobile) · Electron (desktop)

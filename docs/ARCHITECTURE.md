@@ -49,7 +49,7 @@ The `/setup` page + `/api/setup` route deploy and maintain the schema on any env
 
 ### AI Chatbot (n8n integration)
 
-The site includes a floating chat widget (`src/components/chat/`). The browser only talks to our own `/api/chat` route; the server (`src/lib/chat.ts`) forwards to the n8n webhook, so the webhook URL and system prompt are never exposed and the CSP can stay same-origin.
+The site includes a floating chat widget (`src/components/chat/`). The browser only talks to our own `/api/chat` route; the server (`src/lib/chat.ts`) calls OpenRouter when `OPENROUTER_API_KEY` is set (adding live CMS knowledge from `src/lib/chat-knowledge.ts` to the prompt), otherwise or on failure it forwards to the n8n webhook, so the webhook URL and system prompt are never exposed and the CSP can stay same-origin.
 
 1. The `ChatWidget` component renders a floating button (bottom-right). Clicking it expands a chat panel.
 2. User messages are POSTed as JSON `{ message, history, sessionId }` to `/api/chat` (rate-limited per IP), which adds `systemPrompt` and forwards to `N8N_CHAT_WEBHOOK_URL` (with failover across comma-separated URLs). `Ai-chat.json` is the matching n8n workflow (Webhook → AI Agent + Gemini + memory keyed by `sessionId` → Respond to Webhook; health checks are answered without calling the LLM).
