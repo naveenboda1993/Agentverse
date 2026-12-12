@@ -4,9 +4,10 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://plausible.io",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://images.unsplash.com https://*.amazonaws.com https://i.ytimg.com",
+  // Google Analytics 4 (incl. Google Signals) sends hits to these hosts; see Google's CSP guide for GA4.
+  "img-src 'self' data: blob: https://images.unsplash.com https://*.amazonaws.com https://i.ytimg.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.co.in",
   "font-src 'self' https://fonts.gstatic.com",
-  "connect-src 'self' https://www.google-analytics.com https://www.clarity.ms https://plausible.io",
+  "connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.clarity.ms https://plausible.io",
   // Course video players (see src/lib/lms/video.ts)
   "frame-src 'self' https://www.google.com https://maps.google.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://iframe.mediadelivery.net",
   "frame-ancestors 'self'",
