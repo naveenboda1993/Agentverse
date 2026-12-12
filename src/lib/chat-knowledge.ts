@@ -11,6 +11,7 @@ import {
   getSiteSettings,
 } from "@/lib/content";
 import { getPublishedCourses } from "@/lib/lms/queries";
+import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://agentverseai.in").replace(/\/+$/, "");
 const MAX_CHARS = 12_000; // keeps every request small and cheap
@@ -35,9 +36,12 @@ export async function buildChatKnowledge(): Promise<string> {
   const parts = await Promise.all([
     section("Contact", async () => {
       const s = await getSiteSettings();
+      const wa = whatsappNumber(s);
       return [
         s.contact_email && `- Email: ${s.contact_email}`,
         s.contact_phone && `- Phone: ${s.contact_phone}`,
+        wa &&
+          `- WhatsApp (our AI assistant answers there too): +${wa}, chat link ${whatsappLink(wa, "")}`,
         `- Contact form: ${SITE}/contact`,
       ].filter((l): l is string => !!l);
     }),

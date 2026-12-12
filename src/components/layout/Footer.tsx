@@ -3,6 +3,8 @@ import { Logo } from "./Logo";
 import { siteConfig } from "@/lib/site";
 import { getSiteSettings } from "@/lib/content";
 import { NewsletterForm } from "@/components/contact/ContactForm";
+import { WhatsAppIcon } from "@/components/chat/WhatsAppIcon";
+import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 
 const columns = [
   {
@@ -51,6 +53,7 @@ export async function Footer() {
     "AI that understands. Software that works. Automation that delivers. We build AI Agents, AI Assistants, and custom software that help businesses automate work, improve productivity, and grow faster.";
   const email = settings.contact_email || siteConfig.email;
   const phone = settings.contact_phone || "";
+  const whatsapp = whatsappNumber(settings);
 
   return (
     <footer className="bg-dark text-white">
@@ -78,6 +81,17 @@ export async function Footer() {
               {phone && (
                 <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="block hover:text-azure">
                   {phone}
+                </a>
+              )}
+              {whatsapp && (
+                <a
+                  href={whatsappLink(whatsapp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-medium text-[#25D366] hover:text-azure"
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  Chat with us on WhatsApp
                 </a>
               )}
             </div>

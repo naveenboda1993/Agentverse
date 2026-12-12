@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ChatWidgetWrapper } from "@/components/chat/ChatWidgetWrapper";
 import { siteConfig } from "@/lib/site";
 import { getSiteSettings } from "@/lib/content";
+import { whatsappNumber } from "@/lib/whatsapp";
 import { JsonLd, organizationSchema, websiteSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -52,7 +53,7 @@ const plausibleDomain = (settings.plausible_domain || process.env.NEXT_PUBLIC_PL
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
-      <ChatWidgetWrapper />
+      <ChatWidgetWrapper whatsapp={whatsappNumber(settings) || undefined} />
 
       {gaId && (
         <>

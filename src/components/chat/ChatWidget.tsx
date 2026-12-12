@@ -6,6 +6,8 @@ import { ChatMessage, TypingIndicator, type ChatMessageType } from "./ChatMessag
 import { ChatInput } from "./ChatInput";
 import { QuickReplies } from "./QuickReplies";
 import { LeadCapture } from "./LeadCapture";
+import { WhatsAppIcon } from "@/components/chat/WhatsAppIcon";
+import { whatsappLink } from "@/lib/whatsapp";
 
 const STORAGE_KEY = "av_chat_messages";
 const LEAD_KEY = "av_chat_lead_captured";
@@ -85,7 +87,7 @@ async function checkStatus(): Promise<boolean> {
   }
 }
 
-export function ChatWidget() {
+export function ChatWidget({ whatsapp }: { whatsapp?: string } = {}) {
   const [open, setOpen] = useState(false);
   // The widget is client-only (ssr: false), so storage can be read in the
   // initializers instead of a mount effect.
@@ -242,9 +244,20 @@ export function ChatWidget() {
           {online === false && (
             <div className="border-b border-red-200 bg-red-50 px-5 py-2.5 text-center text-xs text-red-700">
               We are currently offline.
-              <Link href="/contact" className="ml-1 font-semibold underline hover:text-red-900">
-                Contact us
-              </Link>
+              {whatsapp ? (
+                <a
+                  href={whatsappLink(whatsapp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-1 font-semibold underline hover:text-red-900"
+                >
+                  Chat with us on WhatsApp
+                </a>
+              ) : (
+                <Link href="/contact" className="ml-1 font-semibold underline hover:text-red-900">
+                  Contact us
+                </Link>
+              )}
             </div>
           )}
 
@@ -272,6 +285,19 @@ export function ChatWidget() {
                 : "Type your message…"
             }
           />
+
+          {/* WhatsApp option (number from Admin → Settings) */}
+          {whatsapp && (
+            <a
+              href={whatsappLink(whatsapp)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 border-t border-line bg-white px-4 py-2.5 text-xs font-medium text-ink/70 transition-colors hover:text-[#128C7E]"
+            >
+              <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+              Prefer WhatsApp? Chat with us on WhatsApp
+            </a>
+          )}
         </div>
       )}
 
