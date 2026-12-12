@@ -25,20 +25,30 @@ export function SettingsForm({ initial }: { initial: Record<string, string> }) {
   });
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    const res = await fetch("/api/admin/settings", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    setSaving(false);
-    if (res.ok) {
-      setSaved(true);
-      router.refresh();
-      setTimeout(() => setSaved(false), 2500);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (res.ok) {
+        setSaved(true);
+        router.refresh();
+        setTimeout(() => setSaved(false), 2500);
+      } else {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(data?.error || `Could not save settings (HTTP ${res.status})`);
+      }
+    } catch {
+      setError("Network error: settings were not saved");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -69,6 +79,7 @@ export function SettingsForm({ initial }: { initial: Record<string, string> }) {
           {saving ? "Saving…" : "Save settings"}
         </button>
         {saved && <p className="text-sm font-medium text-green-600">Saved ✓</p>}
+        {error && <p className="text-sm font-medium text-red-600">{error}</p>}
       </div>
     </form>
   );

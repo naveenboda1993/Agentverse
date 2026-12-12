@@ -161,7 +161,9 @@ export const SETTING_KEYS = [
   "plausible_domain",
 ] as const;
 
-export const settingsSchema = z.record(
+// partialRecord: zod 4's z.record with enum keys requires every key, but the
+// admin form only sends a subset of SETTING_KEYS.
+export const settingsSchema = z.partialRecord(
   z.enum(SETTING_KEYS),
   z.string().trim().max(2000)
 );
