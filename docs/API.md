@@ -27,7 +27,7 @@ Responses:
 - `429` — rate limited
 
 ### `GET /api/chat` / `POST /api/chat`
-Server-side proxy to the n8n chatbot. `GET` → `{ configured, online }` (health cached 60 s). `POST { message, history?, sessionId? }` → `{ reply }`. The server adds the system prompt and forwards to `N8N_CHAT_WEBHOOK_URL` with failover. Rate-limited to 20 messages/min and 200/day per IP; `502` when n8n is unreachable.
+Server-side proxy to the chatbot (OpenRouter when `OPENROUTER_API_KEY` is set, otherwise or on failure n8n). `GET` → `{ configured, online }` (health cached 60 s). `POST { message, history?, sessionId? }` → `{ reply }`. The server adds the system prompt and calls OpenRouter, or forwards to `N8N_CHAT_WEBHOOK_URL` with failover. Rate-limited to 20 messages/min and 200/day per IP; `502` when no provider answers.
 
 ### `GET /uploads/media/<file>`
 Serves CMS media uploaded at runtime from `UPLOAD_DIR` (falls back to legacy `public/uploads`). `/uploads/resumes/*` always returns 404.

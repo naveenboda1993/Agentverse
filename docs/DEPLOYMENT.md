@@ -114,7 +114,7 @@ curl -s https://agentverseai.in/robots.txt | grep admin        # /admin disallow
 - [ ] `AUTH_SECRET` is a long random value (`openssl rand -base64 32`)
 - [ ] Admin password changed from the seeded default (the CMS forces this if the default is still used)
 - [ ] `SETUP_SECRET` set before first-run `/setup`; `ENABLE_SETUP_QUERY` left `false`
-- [ ] Chatbot: `N8N_CHAT_WEBHOOK_URL` (server-side) set, old `NEXT_PUBLIC_N8N_*` vars removed, `Ai-chat.json` workflow imported and active
+- [ ] Chatbot: `OPENROUTER_API_KEY` set (recommended), or `N8N_CHAT_WEBHOOK_URL` (server-side) set, old `NEXT_PUBLIC_N8N_*` vars removed, `Ai-chat.json` workflow imported and active
 - [ ] Old `public/uploads/*` (if any) moved to `UPLOAD_DIR` — especially `resumes/`
 - [ ] `NEXT_PUBLIC_SITE_URL` set to the real domain (used by sitemap + canonical URLs)
 - [ ] `DB_CONNECTION_LIMIT` ≤ 10 on shared hosting
