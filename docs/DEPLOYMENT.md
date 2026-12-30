@@ -20,6 +20,17 @@ Alternatively, import manually through phpMyAdmin: select your database → Impo
 2. Run `npm ci` and `npm run build` (devDependencies like `typescript`/`sharp` are needed for the build, so don't use `--omit=dev`).
 3. Start with `npm run start` (the script already honors `$PORT`) and point a reverse proxy / `.htaccess` rule at it.
 
+**Uploads must live outside the app folder**
+
+Runtime uploads (media library, post/course images, resumes, lesson resources, assignment submissions, videos) are written to `UPLOAD_DIR`, which defaults to `storage/uploads` **inside** the app folder. Hostinger (and most Git/zip-based deploys) replace the app folder on every deploy, so with the default every redeploy deletes the uploads and their URLs start returning 404.
+
+In production, always set `UPLOAD_DIR` to an absolute path outside the deployed folder:
+
+1. In hPanel → **File Manager** (or SSH), create a folder in your home directory, next to `domains/`, not inside it, e.g. `/home/<user>/agentverse-uploads`. Run `pwd` over SSH to get the exact home path.
+2. Copy the existing uploads into it **before** the next deploy: `cp -a <app folder>/storage/uploads/. /home/<user>/agentverse-uploads/` (keep the subfolders `media/`, `resumes/`, `lms/`, `submissions/`, `videos/` as they are). Also copy any old `public/uploads/*`.
+3. hPanel → your Node.js app → **Environment variables**: add `UPLOAD_DIR=/home/<user>/agentverse-uploads`.
+4. Redeploy / restart the app, then open an existing Media Library image to confirm it loads.
+
 **Old-glibc hosts (e.g. Hostinger)**
 
 Hostinger's build server ships glibc < 2.29, so Next's native SWC/Turbopack bindings cannot load. Two fixes are already in the repo:
@@ -118,6 +129,6 @@ curl -s https://agentverseai.in/robots.txt | grep admin        # /admin disallow
 - [ ] Old `public/uploads/*` (if any) moved to `UPLOAD_DIR` — especially `resumes/`
 - [ ] `NEXT_PUBLIC_SITE_URL` set to the real domain (used by sitemap + canonical URLs)
 - [ ] `DB_CONNECTION_LIMIT` ≤ 10 on shared hosting
-- [ ] `UPLOAD_DIR` (default `storage/uploads`) is writable and survives redeploys
+- [ ] `UPLOAD_DIR` set to an absolute, writable path **outside** the app folder (the default `storage/uploads` is wiped by each redeploy)
 - [ ] Backups scheduled (see [BACKUP.md](BACKUP.md))
 - [ ] `npm run build` and `npm run lint` pass in CI

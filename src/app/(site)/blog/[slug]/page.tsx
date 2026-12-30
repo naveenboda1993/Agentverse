@@ -137,7 +137,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 <SocialShare url={url} title={post.title} />
               </div>
             </aside>
-            <div className="order-1 max-w-3xl lg:order-2">
+            <div className="order-1 min-w-0 max-w-3xl lg:order-2">
               <Markdown>{post.content}</Markdown>
 
               {post.tags.length > 0 && (
