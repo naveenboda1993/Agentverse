@@ -38,7 +38,11 @@ export const postSchema = z.object({
   title: z.string().trim().min(3).max(190),
   slug: z.string().trim().min(1).max(200),
   excerpt: z.string().trim().max(500).optional().or(z.literal("")),
-  content: z.string().min(10),
+  // Quill saves every space as &nbsp;, which stops text wrapping on phones.
+  content: z
+    .string()
+    .min(10)
+    .transform((html) => html.replace(/&nbsp;/g, " ")),
   category_id: z.coerce.number().int().optional(),
   tags: z.string().optional().or(z.literal("")),
   status: z.enum(["draft", "published", "scheduled"]),

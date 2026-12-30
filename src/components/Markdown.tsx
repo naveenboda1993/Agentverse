@@ -19,8 +19,13 @@ const markdownComponents: Components = {
   },
 };
 
+// Quill saves every space as &nbsp;, which stops text wrapping and overflows on phones.
+function normalizeSpaces(html: string): string {
+  return html.replace(/&nbsp;/g, " ");
+}
+
 function sanitize(html: string): string {
-  return demoteH1(DOMPurify.sanitize(html, {
+  return demoteH1(DOMPurify.sanitize(normalizeSpaces(html), {
     ALLOWED_TAGS: [
       "h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr",
       "strong", "em", "u", "s", "a", "img",
